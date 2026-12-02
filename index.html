@@ -377,7 +377,7 @@
             sessionToken: '',
             isOwner: false,
             activeEmail: '',
-            driveInfo: { rootFolderName: 'KHO ẢNH BÁO CHÍ', rootFolderId: '' },
+            driveInfo: { rootFolderName: 'KhoAnh_VanThao', rootFolderId: '' },
             isConnected: false,
             database: { 
                 albums: [], 
@@ -409,7 +409,7 @@
                 google.accounts.id.initialize({
                     client_id: GOOGLE_CLIENT_ID.trim(),
                     callback: (response) => this.onGoogleCredentialResponse(response),
-                    auto_select: true
+                    auto_select: false
                 });
                 const gContainer = document.getElementById('googleSignInContainer');
                 if (gContainer && !this.isOwner) {
