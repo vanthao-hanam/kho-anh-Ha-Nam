@@ -18,12 +18,17 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
         input, textarea, select { -webkit-user-select: text; user-select: text; }
-        body { display: flex; height: 100vh; background-color: var(--bg); color: var(--text-main); font-size: 14px; overflow: hidden; }
+        body { display: flex; height: 100vh; height: 100dvh; background-color: var(--bg); color: var(--text-main); font-size: 14px; overflow: hidden; }
         
-        .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; box-shadow: 4px 0 20px rgba(15,23,42,.025); }
-        .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; box-shadow: 4px 0 20px rgba(15,23,42,.025); transition: transform 0.28s ease; flex-shrink: 0; max-height: 100vh; max-height: 100dvh; }
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 40; }
+        .sidebar-backdrop.show { display: block; }
+        .mobile-menu-btn { display: none; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); cursor: pointer; font-size: 1.1rem; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sidebar-close-btn { display: none; margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); align-items: center; justify-content: center; cursor: pointer; }
+
+        .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; min-width: 0; }
         
-        .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
         .app-brand { font-size: 1.2rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; margin-bottom: 12px; letter-spacing: -.4px; }
         .app-brand i { color: var(--primary); font-size: 1.45rem; }
         .app-brand small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: .5px; margin-top: 2px; }
@@ -40,7 +45,7 @@
         .dot.active { background: var(--success); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
         .script-url-input { width: 100%; padding: 7px 10px; font-size: 0.78rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-main); margin-bottom: 8px; outline: none; }
         
-        .nav-menu { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+        .nav-menu { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; min-height: 0; }
         .nav-item { padding: 12px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-weight: 600; transition: all 0.2s; }
         .nav-item:hover { background: var(--bg); color: var(--text-main); }
         .nav-item.active { background: var(--primary-light); color: var(--primary); }
@@ -65,8 +70,9 @@
         .form-group input, .form-group textarea, .form-group select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 0.93rem; background: var(--bg); transition: 0.2s; color: var(--text-main); }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); background: var(--surface); }
 
-        .toolbar { padding: 16px 32px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; height: 75px; gap: 20px; }
-        .view-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+        .toolbar { padding: 16px 32px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; min-height: 75px; gap: 16px; }
+        .toolbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .view-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         
         .search-bar { flex: 1; max-width: 480px; position: relative; display: flex; align-items: center; }
         .search-bar i.fa-magnifying-glass { position: absolute; left: 16px; color: var(--text-muted); }
@@ -95,8 +101,17 @@
         .card-meta-item { display: flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .category-badge { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; margin-bottom: 4px; }
-        .cover-star-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.5); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; font-size: 13px; }
-        .cover-star-btn.active { background: var(--warning); color: #fff; }
+        .cover-star-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.52); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; font-size: 13px; transition: all 0.2s; }
+        .cover-star-btn:hover { background: rgba(245, 158, 11, 0.85); transform: scale(1.06); }
+        .cover-star-btn.active { background: var(--warning); color: #fff; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5); }
+
+        /* Upload status styling */
+        .upload-preview-item { display: flex; gap: 14px; background: var(--surface); padding: 12px; border-radius: 10px; border: 1.5px solid var(--border); align-items: flex-start; transition: all 0.25s ease; }
+        .upload-preview-item.uploading { border-color: var(--primary); background: #f0f7ff; }
+        .upload-preview-item.uploaded { border-color: var(--success); background: #ecfdf5; }
+        .upload-status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 12px; background: var(--bg); color: var(--text-muted); }
+        .upload-preview-item.uploading .upload-status-badge { background: var(--primary-light); color: var(--primary); }
+        .upload-preview-item.uploaded .upload-status-badge { background: #d1fae5; color: #047857; }
 
         .album-detail-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px; box-shadow: var(--shadow); }
         .album-main-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
@@ -112,24 +127,60 @@
         .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .filter-row select { border: 1px solid var(--border); background: #fff; padding: 8px 12px; border-radius: 8px; color: var(--text-main); outline: none; font-size: 0.9rem; }
 
-        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100; opacity: 0; transition: opacity 0.2s ease; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100; opacity: 0; transition: opacity 0.2s ease; padding: 12px; }
         .modal.show { display: flex; opacity: 1; }
-        .modal-content { background: var(--surface); border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow: hidden; }
+        .modal-content { background: var(--surface); border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow: hidden; max-width: 100%; }
         
-        .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; }
+        .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; max-width: calc(100vw - 32px); }
         .toast { padding: 14px 20px; background: var(--surface); border-left: 4px solid var(--primary); border-radius: 8px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 12px; transform: translateX(120%); transition: transform 0.3s ease; font-weight: 500; font-size: 0.92rem; }
         .toast.show { transform: translateX(0); }
         .toast.error { border-left-color: var(--danger); }
         .toast.success { border-left-color: var(--success); }
         .toast.info { border-left-color: var(--warning); }
 
+        .viewer-body { display: flex; flex: 1; overflow: hidden; }
         .viewer-stage { position: relative; flex: 7; min-width: 0; background: #0b1118; display: flex; justify-content: center; align-items: center; padding: 24px; }
         .viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; aspect-ratio: 16/10; border-radius: 8px; }
+        .viewer-sidebar { flex: 3; min-width: 380px; background: var(--surface); padding: 22px; display: flex; flex-direction: column; overflow-y: auto; border-left: 1px solid var(--border); gap: 12px; }
         .viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; color: white; background: rgba(255,255,255,.15); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
         .viewer-prev { left: 16px; } .viewer-next { right: 16px; }
         .viewer-counter { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.6); border-radius: 20px; padding: 5px 12px; font-size: 12px; }
         
         .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); background: #fff; border: 1px dashed var(--border); border-radius: 14px; grid-column: 1 / -1; }
+
+        /* Responsive Mobile & Tablet */
+        @media (max-width: 992px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .album-detail-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                max-height: 100dvh;
+                width: 275px;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(15, 23, 42, 0.25); }
+            .mobile-menu-btn { display: inline-flex; }
+            .sidebar-close-btn { display: inline-flex; }
+            .toolbar { padding: 12px 16px; flex-wrap: wrap; height: auto; gap: 10px; }
+            .toolbar-left { width: 100%; }
+            .search-bar { max-width: 100%; width: 100%; }
+            .main-scroll-area { padding: 16px; }
+            .grid-layout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 1.4rem; }
+            .viewer-body { flex-direction: column; overflow-y: auto; }
+            .viewer-stage { flex: none; height: 45vh; padding: 12px; }
+            .viewer-sidebar { flex: none; min-width: 0; width: 100%; border-left: none; border-top: 1px solid var(--border); padding: 16px; }
+            .upload-preview-item { flex-direction: column; }
+            .upload-preview-item img { width: 100% !important; height: 150px !important; }
+        }
     </style>
 </head>
 <body>
@@ -137,12 +188,14 @@
     <datalist id="authorList"></datalist>
     <datalist id="locationList"></datalist>
     <div class="toast-container" id="toastContainer"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="app.toggleSidebar(false)"></div>
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
         <div class="sidebar-header">
             <div class="app-brand">
                 <i class="fa-solid fa-camera-retro"></i>
                 <span>KHO ẢNH HÀ NAM<small>QUẢN LÝ ẢNH BÁO CHÍ</small></span>
+                <button class="sidebar-close-btn" onclick="app.toggleSidebar(false)" title="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="role-pill" id="roleBadge">
                 <i class="fa-solid fa-eye"></i>
@@ -173,7 +226,7 @@
             </div>
         </div>
 
-        <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border);">
+        <div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); flex-shrink: 0;">
             <button class="btn btn-primary owner-only hidden" id="btnOpenCreateAlbum" style="width: 100%;" onclick="app.openCreateModal()">
                 <i class="fa-solid fa-plus"></i> Tạo album mới
             </button>
@@ -187,7 +240,10 @@
 
     <main class="workspace">
         <div class="toolbar">
-            <div class="view-title" id="viewTitle">Tổng quan</div>
+            <div class="toolbar-left">
+                <button class="mobile-menu-btn" onclick="app.toggleSidebar()" title="Mở menu"><i class="fa-solid fa-bars"></i></button>
+                <div class="view-title" id="viewTitle">Tổng quan</div>
+            </div>
             <div class="search-bar">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" placeholder="Tìm ảnh, album, tác giả, địa điểm, chú thích..." oninput="app.handleSearchInput(this)">
@@ -224,7 +280,7 @@
                 <button class="btn-close-modal" onclick="app.closeCreateModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 22px; overflow-y: auto;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     <div class="form-group" style="grid-column: 1 / -1;">
                         <label>Tiêu đề Album *</label>
                         <input type="text" id="albTitle" placeholder="Nhập tiêu đề sự kiện, chuyên đề...">
@@ -257,7 +313,7 @@
                 <div style="border: 2px dashed #94a3b8; padding: 22px; text-align: center; border-radius: 12px; cursor: pointer; background: var(--surface);" onclick="if(!app.isUploadingAlbum) document.getElementById('albumFiles').click()">
                     <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2rem; color: var(--primary); margin-bottom: 6px;"></i>
                     <h3 style="margin-bottom: 2px; font-size: 1rem;">Chọn ảnh từ máy tính</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem;">Có thể chọn nhiều ảnh cùng lúc.</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Có thể chọn nhiều ảnh cùng lúc. Bấm dấu sao để chọn ảnh bìa.</p>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;" id="previewList"></div>
             </div>
@@ -280,7 +336,7 @@
         <div style="padding: 20px; overflow: auto">
           <div class="form-group"><label>Tên album *</label><input id="editAlbTitle" type="text"></div>
           <div class="form-group"><label>Mô tả</label><textarea id="editAlbDesc" rows="3"></textarea></div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
             <div class="form-group"><label>Chủ đề / Chuyên mục</label><select id="editAlbCategory"></select></div>
             <div class="form-group"><label>Ngày chụp *</label><input id="editAlbDate" style="padding: 8px 12px; width: 100%;" type="date"></div>
             <div class="form-group"><label>Tác giả *</label><input id="editAlbAuthor" type="text" list="authorList" autocomplete="off"></div>
@@ -303,14 +359,14 @@
                 <span style="font-weight:700; font-size:1.05rem;"><i class="fa-solid fa-circle-info" style="color:var(--primary)"></i> Xem chi tiết & chú thích ảnh</span>
                 <button class="btn-close-modal" onclick="document.getElementById('photoViewerModal').classList.remove('show')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div style="display: flex; flex: 1; overflow: hidden;">
+            <div class="viewer-body">
                 <div class="viewer-stage">
                     <button class="viewer-nav viewer-prev" title="Ảnh trước" onclick="app.navigateViewer(-1)"><i class="fa-solid fa-chevron-left"></i></button>
                     <img id="viewerImage" src="" alt="Ảnh đang xem">
                     <button class="viewer-nav viewer-next" title="Ảnh tiếp theo" onclick="app.navigateViewer(1)"><i class="fa-solid fa-chevron-right"></i></button>
                     <div class="viewer-counter" id="viewerCounter"></div>
                 </div>
-                <div style="flex: 3; min-width: 420px; background: var(--surface); padding: 22px; display: flex; flex-direction: column; overflow-y: auto; border-left: 1px solid var(--border); gap: 12px;">
+                <div class="viewer-sidebar">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label>Thông tin file ảnh</label>
                         <div style="display: flex; gap: 8px; font-size: 0.85rem; color: var(--text-muted); background: var(--bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);">
@@ -333,15 +389,7 @@
                         </button>
                     </div>
 
-                    <div class="form-group" style="margin-top: auto; margin-bottom: 0;">
-                        <label>Đường dẫn thư mục trên Google Drive</label>
-                        <div style="display: flex; gap: 6px;">
-                            <input type="text" id="v_filePath" readonly style="background: var(--bg); font-size: 11.5px; width: 100%;">
-                            <button class="btn btn-outline" onclick="app.copyFolderPath()" title="Sao chép đường dẫn"><i class="fa-regular fa-copy"></i></button>
-                        </div>
-                    </div>
-
-                    <div class="owner-only hidden" id="viewerOwnerActions" style="display: flex; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
+                    <div class="owner-only hidden" id="viewerOwnerActions" style="display: flex; gap: 10px; padding-top: 10px; margin-top: auto; border-top: 1px solid var(--border);">
                         <button class="btn btn-outline" style="color: var(--danger); border-color: #fca5a5;" onclick="app.deleteCurrentPhoto()">
                             <i class="fa-solid fa-trash"></i> Xóa ảnh
                         </button>
@@ -412,6 +460,8 @@
             currentPhotoList: [],
             currentPhotoIndex: 0,
             albumSort: 'newest',
+            overviewCategory: '',
+            overviewSort: 'newest',
             editingAlbumId: null,
             gridCols: 4,
             searchTimeout: null,
@@ -422,6 +472,15 @@
             lazyObserver: null,
             scrollLoadObserver: null,
             gridRenderState: { allPhotos: [], renderedCount: 0, batchSize: 32, gridElement: null, showCoverStar: true, directToAlbum: false, highlightPhotoId: null },
+
+            toggleSidebar(forceState) {
+                const sidebar = document.getElementById('appSidebar');
+                const backdrop = document.getElementById('sidebarBackdrop');
+                if (!sidebar || !backdrop) return;
+                const willOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+                sidebar.classList.toggle('open', willOpen);
+                backdrop.classList.toggle('show', willOpen);
+            },
 
             initGoogleAuth() {
                 if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
@@ -677,6 +736,7 @@
                     this.showToast('Chỉ chính chủ mới có quyền truy cập thiết lập!', 'error');
                     return;
                 }
+                this.toggleSidebar(false);
                 if (this.lazyObserver) { this.lazyObserver.disconnect(); this.lazyObserver = null; }
                 if (this.scrollLoadObserver) { this.scrollLoadObserver.disconnect(); this.scrollLoadObserver = null; }
 
@@ -703,7 +763,7 @@
                     document.getElementById('nav-albums').classList.add('active');
                     this.currentAlbumId = albumId;
                     const album = this.database.albums.find(a => a.id === albumId);
-                    document.getElementById('viewTitle').innerHTML = `<button class="btn-icon" style="margin-right:8px;" onclick="app.switchView('albums')"><i class="fa-solid fa-arrow-left"></i></button> Chi tiết Album`;
+                    document.getElementById('viewTitle').innerHTML = `<button class="btn-icon" style="margin-right:4px;" onclick="app.switchView('albums')"><i class="fa-solid fa-arrow-left"></i></button> Chi tiết Album`;
                     this.renderAlbumDetail(contentEl, album, highlightPhotoId);
                 }
             },
@@ -742,8 +802,42 @@
                 this.renderPhotoGrid(matchedPhotos, document.getElementById('searchGrid'), false, true);
             },
 
+            getFilteredSortedOverviewPhotos() {
+                const albumMap = new Map(this.database.albums.map(a => [a.id, a]));
+                let list = this.database.photos.filter(p => {
+                    if (!this.overviewCategory) return true;
+                    const alb = albumMap.get(p.albumId);
+                    return alb && alb.category === this.overviewCategory;
+                });
+
+                if (this.overviewSort === 'oldest') {
+                    list.sort((a, b) => (a.createdAt || a.date || '').localeCompare(b.createdAt || b.date || ''));
+                } else if (this.overviewSort === 'az') {
+                    list.sort((a, b) => (a.caption || a.fileName || '').localeCompare(b.caption || b.fileName || '', 'vi'));
+                } else {
+                    list.sort((a, b) => (b.createdAt || b.date || '').localeCompare(a.createdAt || a.date || ''));
+                }
+                return list;
+            },
+
+            applyOverviewFilters() {
+                const catEl = document.getElementById('overviewCatFilter');
+                const sortEl = document.getElementById('overviewSortFilter');
+                if (catEl) this.overviewCategory = catEl.value;
+                if (sortEl) this.overviewSort = sortEl.value;
+                if (this.lazyObserver) { this.lazyObserver.disconnect(); this.lazyObserver = null; }
+                if (this.scrollLoadObserver) { this.scrollLoadObserver.disconnect(); this.scrollLoadObserver = null; }
+                const filtered = this.getFilteredSortedOverviewPhotos();
+                const counter = document.getElementById('overviewLoadCounter');
+                if (counter) counter.innerText = `Đang hiển thị 0 / ${filtered.length} ảnh`;
+                this.renderPhotoGrid(filtered, document.getElementById('overviewGrid'), false);
+            },
+
             renderOverview(container) {
                 const totalSize = this.database.photos.reduce((sum, p) => sum + (p.size || 0), 0);
+                const catOptions = `<option value="">Tất cả chuyên mục</option>` + this.database.categories.map(c => `<option value="${this.escapeHtml(c)}" ${this.overviewCategory === c ? 'selected' : ''}>${this.escapeHtml(c)}</option>`).join('');
+                const sorted = this.getFilteredSortedOverviewPhotos();
+
                 container.innerHTML = `
                     <div class="stats-grid">
                         <div class="stat-card"><div class="stat-header"><span>Tổng số ảnh</span> <i class="fa-solid fa-image"></i></div><div class="stat-value">${this.database.photos.length}</div><div class="stat-sub">Trên Google Drive</div></div>
@@ -753,10 +847,16 @@
                     </div>
                     <div class="section-toolbar">
                         <div>
-                            <h3 style="font-size: 1.05rem; font-weight: 700;">Tất cả hình ảnh (Mới nhất trước)</h3>
-                            <div style="font-size: 11.5px; color: var(--text-muted);" id="overviewLoadCounter">Đang hiển thị 0 / ${this.database.photos.length} ảnh</div>
+                            <h3 style="font-size: 1.05rem; font-weight: 700;">Tất cả hình ảnh</h3>
+                            <div style="font-size: 11.5px; color: var(--text-muted);" id="overviewLoadCounter">Đang hiển thị 0 / ${sorted.length} ảnh</div>
                         </div>
                         <div class="filter-row">
+                            <select id="overviewCatFilter" onchange="app.applyOverviewFilters()">${catOptions}</select>
+                            <select id="overviewSortFilter" onchange="app.applyOverviewFilters()">
+                                <option value="newest" ${this.overviewSort==='newest'?'selected':''}>Mới nhất trước</option>
+                                <option value="oldest" ${this.overviewSort==='oldest'?'selected':''}>Cũ nhất trước</option>
+                                <option value="az" ${this.overviewSort==='az'?'selected':''}>Tên A – Z</option>
+                            </select>
                             <select onchange="app.changeGridCols(this.value)">
                                 <option value="2" ${this.gridCols==2?'selected':''}>2 cột</option>
                                 <option value="3" ${this.gridCols==3?'selected':''}>3 cột</option>
@@ -767,7 +867,6 @@
                     </div>
                     <div class="grid-layout" id="overviewGrid" style="--grid-cols: ${this.gridCols};"></div>
                 `;
-                const sorted = this.database.photos.slice().sort((a,b) => (b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||''));
                 this.renderPhotoGrid(sorted, document.getElementById('overviewGrid'), false);
             },
 
@@ -791,7 +890,7 @@
                     </div>
                 `).join('');
                 container.innerHTML = `
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;">
                         <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;">
                             <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:14px;">Quản lý Chuyên mục</h3>
                             <div style="display:flex;gap:8px;margin-bottom:14px;">
@@ -1042,10 +1141,10 @@
                 for (let i = start; i < end; i++) {
                     const p = st.allPhotos[i];
                     const album = albumMap.get(p.albumId);
-                    const isCover = album && album.coverPhotoId === p.id;
+                    const isCover = album && (album.coverPhotoId === p.id || (!album.coverPhotoId && i === 0));
                     const clickAction = st.directToAlbum ? `app.switchView('album_detail','${p.albumId}','${p.id}')` : `app.openViewer(event,'${p.id}',${i})`;
                     const starBtn = (st.showCoverStar && this.isOwner)
-                        ? `<button class="cover-star-btn ${isCover?'active':''}" onclick="event.stopPropagation();app.setCoverPhoto('${album?album.id:''}','${p.id}')"><i class="fa-solid fa-star"></i></button>`
+                        ? `<button class="cover-star-btn ${isCover?'active':''}" data-star-photo-id="${p.id}" title="${isCover?'Ảnh bìa hiện tại':'Đặt làm ảnh bìa'}" onclick="event.stopPropagation();app.setCoverPhoto('${album?album.id:''}','${p.id}')"><i class="fa-solid fa-star"></i></button>`
                         : '';
 
                     const card = document.createElement('div');
@@ -1086,13 +1185,22 @@
                 const album = this.database.albums.find(a => a.id === albumId);
                 if (!album) return;
                 album.coverPhotoId = photoId;
-                await this.saveMetadata();
-                this.showToast('Đã đặt làm ảnh bìa!');
-                this.renderAlbumDetail(document.getElementById('mainContent'), album);
+                document.querySelectorAll('.cover-star-btn').forEach(btn => {
+                    const isTarget = btn.getAttribute('data-star-photo-id') === photoId;
+                    btn.classList.toggle('active', isTarget);
+                    btn.title = isTarget ? 'Ảnh bìa hiện tại' : 'Đặt làm ảnh bìa';
+                });
+                try {
+                    await this.saveMetadata();
+                    this.showToast('Đã gắn dấu sao làm ảnh bìa album!');
+                } catch (e) {
+                    this.showToast('Lỗi lưu ảnh bìa: ' + (e.message || ''), 'error');
+                }
             },
 
             openCreateModal() {
                 if (!this.isOwner) return this.showToast('Chỉ chính chủ mới được tạo album!', 'error');
+                this.toggleSidebar(false);
                 document.getElementById('albTitle').value = '';
                 document.getElementById('albDesc').value = '';
                 document.getElementById('albAuthor').value = '';
@@ -1108,19 +1216,41 @@
                 if (!this.isOwner || this.isUploadingAlbum) return;
                 this.selectedFiles = this.selectedFiles.concat(Array.from(e.target.files));
                 e.target.value = '';
+                if (this.previewCoverIndex >= this.selectedFiles.length) this.previewCoverIndex = 0;
+                this.renderPreviewList();
+            },
+            setPreviewCover(idx) {
+                if (this.isUploadingAlbum) return;
+                this.previewCoverIndex = idx;
+                this.renderPreviewList();
+            },
+            removePreviewFile(idx) {
+                if (this.isUploadingAlbum) return;
+                this.selectedFiles.splice(idx, 1);
+                if (this.previewCoverIndex >= this.selectedFiles.length) {
+                    this.previewCoverIndex = Math.max(0, this.selectedFiles.length - 1);
+                }
                 this.renderPreviewList();
             },
             renderPreviewList() {
-                document.getElementById('previewList').innerHTML = this.selectedFiles.map((file, idx) => `
-                    <div style="display:flex;gap:14px;background:var(--surface);padding:12px;border-radius:10px;border:1px solid var(--border);align-items:flex-start;">
-                        <img src="${URL.createObjectURL(file)}" style="width:140px;height:95px;object-fit:cover;border-radius:8px;">
-                        <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-                            <textarea id="cap_${idx}" rows="2" placeholder="Nhập chú thích ảnh..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;"></textarea>
-                            <span style="font-size:12px;color:var(--text-muted);">${this.escapeHtml(file.name)} (${this.formatBytes(file.size)})</span>
+                document.getElementById('previewList').innerHTML = this.selectedFiles.map((file, idx) => {
+                    const isCover = idx === this.previewCoverIndex;
+                    return `
+                    <div class="upload-preview-item" id="createPreviewItem_${idx}">
+                        <div style="position:relative;flex-shrink:0;">
+                            <button type="button" class="cover-star-btn ${isCover ? 'active' : ''}" style="top:6px;right:6px;width:28px;height:28px;font-size:12px;" title="${isCover ? 'Ảnh bìa album' : 'Chọn làm ảnh bìa'}" onclick="app.setPreviewCover(${idx})"><i class="fa-solid fa-star"></i></button>
+                            <img src="${URL.createObjectURL(file)}" style="width:140px;height:95px;object-fit:cover;border-radius:8px;display:block;">
                         </div>
-                        <button class="btn btn-outline" style="color:var(--danger);" onclick="app.selectedFiles.splice(${idx},1);app.renderPreviewList()"><i class="fa-solid fa-trash"></i></button>
+                        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <span style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(file.name)} (${this.formatBytes(file.size)})</span>
+                                <span class="upload-status-badge" id="createUploadStatus_${idx}"><i class="fa-regular fa-clock"></i> Chờ tải lên</span>
+                            </div>
+                            <textarea id="cap_${idx}" rows="2" placeholder="Nhập chú thích ảnh..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-outline" style="color:var(--danger);" onclick="app.removePreviewFile(${idx})"><i class="fa-solid fa-trash"></i></button>
                     </div>
-                `).join('');
+                `}).join('');
             },
 
             async saveNewAlbum() {
@@ -1142,16 +1272,28 @@
 
                     for (let i = 0; i < this.selectedFiles.length; i++) {
                         const file = this.selectedFiles[i];
+                        const itemEl = document.getElementById(`createPreviewItem_${i}`);
+                        const statusEl = document.getElementById(`createUploadStatus_${i}`);
+                        if (itemEl) itemEl.classList.add('uploading');
+                        if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên Drive...`;
+
                         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang tải ${i+1}/${this.selectedFiles.length}...`;
                         const b64 = await this.fileToBase64(file);
                         const up = await this.apiPost({ action: 'uploadPhoto', folderPath: fullPath, fileName: file.name.normalize('NFC'), base64Data: b64, mimeType: file.type || 'image/jpeg', size: file.size });
                         const pid = 'PHT_' + Date.now() + '_' + i;
                         if (i === this.previewCoverIndex) coverId = pid;
                         this.database.photos.push({ id: pid, albumId, fileName: file.name.normalize('NFC'), folderPath: fullPath, driveFileId: up.fileId || '', caption: document.getElementById(`cap_${i}`)?.value.trim() || '', size: file.size, date: dateVal, createdAt: new Date().toISOString() });
+
+                        if (itemEl) {
+                            itemEl.classList.remove('uploading');
+                            itemEl.classList.add('uploaded');
+                        }
+                        if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã tải lên Drive`;
                     }
                     if (!coverId && this.getAlbumPhotos(albumId)[0]) coverId = this.getAlbumPhotos(albumId)[0].id;
                     this.database.albums.push({ id: albumId, name: title, description: document.getElementById('albDesc').value.trim(), category: document.getElementById('albCategory').value, folderPath: fullPath, author, date: dateVal, location: document.getElementById('albLocationInput').value.trim(), coverPhotoId: coverId });
                     await this.saveMetadata();
+                    await new Promise(r => setTimeout(r, 450));
                     document.getElementById('createAlbumModal').classList.remove('show');
                     this.switchView('album_detail', albumId);
                     this.showToast('Đã tạo album trên Google Drive!');
@@ -1175,10 +1317,17 @@
             handleAddMoreFilesSelect(e) {
                 if (!this.isOwner) return;
                 this.addMoreSelectedFiles = Array.from(e.target.files);
+                if (!this.addMoreSelectedFiles.length) return;
                 document.getElementById('addMorePreviewList').innerHTML = this.addMoreSelectedFiles.map((file, idx) => `
-                    <div style="display:flex;gap:14px;background:var(--surface);padding:12px;border-radius:10px;border:1px solid var(--border);align-items:center;">
-                        <img src="${URL.createObjectURL(file)}" style="width:120px;height:80px;object-fit:cover;border-radius:8px;">
-                        <div style="flex:1;"><textarea id="addMoreCap_${idx}" rows="2" placeholder="Chú thích..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;"></textarea></div>
+                    <div class="upload-preview-item" id="addMorePreviewItem_${idx}" style="align-items:center;">
+                        <img src="${URL.createObjectURL(file)}" style="width:120px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+                        <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                <span style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(file.name)} (${this.formatBytes(file.size)})</span>
+                                <span class="upload-status-badge" id="addMoreUploadStatus_${idx}"><i class="fa-regular fa-clock"></i> Chờ tải lên</span>
+                            </div>
+                            <textarea id="addMoreCap_${idx}" rows="2" placeholder="Chú thích..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;"></textarea>
+                        </div>
                     </div>
                 `).join('');
                 document.getElementById('addMorePhotosModal').classList.add('show');
@@ -1188,19 +1337,40 @@
                 const album = this.database.albums.find(a => a.id === this.currentAlbumId);
                 if (!album) return;
                 this.isAddingMorePhotos = true;
+                const btn = document.getElementById('btnSaveAddMore');
+                if (btn) btn.disabled = true;
                 try {
                     for (let i = 0; i < this.addMoreSelectedFiles.length; i++) {
                         const file = this.addMoreSelectedFiles[i];
+                        const itemEl = document.getElementById(`addMorePreviewItem_${i}`);
+                        const statusEl = document.getElementById(`addMoreUploadStatus_${i}`);
+                        if (itemEl) itemEl.classList.add('uploading');
+                        if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên Drive...`;
+                        if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang tải ${i+1}/${this.addMoreSelectedFiles.length}...`;
+
                         const b64 = await this.fileToBase64(file);
                         const up = await this.apiPost({ action: 'uploadPhoto', folderPath: album.folderPath, fileName: file.name.normalize('NFC'), base64Data: b64, mimeType: file.type || 'image/jpeg', size: file.size });
                         this.database.photos.push({ id: 'PHT_' + Date.now() + '_' + i, albumId: album.id, fileName: file.name.normalize('NFC'), folderPath: album.folderPath, driveFileId: up.fileId || '', caption: document.getElementById(`addMoreCap_${i}`)?.value.trim() || '', size: file.size, date: album.date, createdAt: new Date().toISOString() });
+
+                        if (itemEl) {
+                            itemEl.classList.remove('uploading');
+                            itemEl.classList.add('uploaded');
+                        }
+                        if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã tải lên Drive`;
                     }
                     await this.saveMetadata();
+                    await new Promise(r => setTimeout(r, 450));
                     document.getElementById('addMorePhotosModal').classList.remove('show');
                     this.renderAlbumDetail(document.getElementById('mainContent'), album);
                     this.showToast('Đã thêm ảnh vào album!');
+                } catch (e) {
+                    this.showToast('Lỗi thêm ảnh: ' + (e.message || ''), 'error');
                 } finally {
                     this.isAddingMorePhotos = false;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Tải lên Drive & Lưu album`;
+                    }
                 }
             },
 
@@ -1304,7 +1474,6 @@
                 document.getElementById('v_editCaption').readOnly = !this.isOwner;
                 document.getElementById('v_fileName').innerText = photo.fileName;
                 document.getElementById('v_fileSize').innerText = this.formatBytes(photo.size);
-                document.getElementById('v_filePath').value = `${this.driveInfo.rootFolderName}/${photo.folderPath || ''}`;
                 document.getElementById('viewerCounter').textContent = `${index + 1} / ${this.currentPhotoList.length}`;
                 document.getElementById('photoViewerModal').classList.add('show');
             },
@@ -1314,11 +1483,6 @@
                 this.currentPhotoIndex = (this.currentPhotoIndex + step + this.currentPhotoList.length) % this.currentPhotoList.length;
                 const p = this.currentPhotoList[this.currentPhotoIndex];
                 this.openViewer(null, p.id, this.currentPhotoIndex);
-            },
-
-            copyFolderPath() {
-                navigator.clipboard.writeText(document.getElementById('v_filePath').value);
-                this.showToast('Đã sao chép đường dẫn!');
             },
 
             async downloadCurrentPhoto() {
@@ -1344,7 +1508,10 @@
                 const photo = this.database.photos.find(p => p.id === this.currentPhotoId);
                 const album = photo && this.database.albums.find(a => a.id === photo.albumId);
                 if (photo && album) {
-                    navigator.clipboard.writeText(`${document.getElementById('v_editCaption').value.trim()} Ảnh: ${album.author}`);
+                    const captionText = document.getElementById('v_editCaption').value.trim();
+                    const authorUpper = (album.author || '').toLocaleUpperCase('vi-VN');
+                    const formatted = captionText ? `${captionText} Ảnh: ${authorUpper}` : `Ảnh: ${authorUpper}`;
+                    navigator.clipboard.writeText(formatted);
                     this.showToast('Đã sao chép chú thích!');
                 }
             },
