@@ -142,7 +142,7 @@
         <div class="sidebar-header">
             <div class="app-brand">
                 <i class="fa-solid fa-camera-retro"></i>
-                <span>KHO ẢNH BÁO CHÍ<small>QUẢN LÝ ẢNH GOOGLE DRIVE</small></span>
+                <span>KHO ẢNH HÀ NAM<small>QUẢN LÝ ẢNH BÁO CHÍ</small></span>
             </div>
             <div class="role-pill" id="roleBadge">
                 <i class="fa-solid fa-eye"></i>
@@ -181,7 +181,7 @@
             <button class="btn btn-outline" id="btnVerifyOwner" style="width: 100%; font-size: 0.82rem;" onclick="app.handleOwnerButton()">
                 <i class="fa-brands fa-google"></i> Xác nhận chính chủ Gmail
             </button>
-            <div style="text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 2px;">Bản quyền: Văn Thảo</div>
+            <div style="text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 2px;">Văn Thảo quản lý</div>
         </div>
     </aside>
 
@@ -386,10 +386,6 @@
     </script>
     <script id="appCorePayload" type="text/plain"></script>
     <script>
-        /* Để tạo chuỗi mã hóa cho mã JS của bạn, dùng công cụ obfuscate JS (như javascript-obfuscator)
-           hoặc hàm mã hóa riêng trước khi đẩy lên GitHub. Lưu ý: mọi mã chạy phía client vẫn có thể
-           bị xem trong DevTools/Network nếu người dùng có kỹ thuật cao; quyền ghi dữ liệu lên Drive
-           được bảo vệ thực sự ở Apps Script bằng sessionToken và xác thực chính chủ Gmail. */
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiXbkwiHun6kjjdIOAZ6vY6dASc-38RhicTVFEUWoF2s-1b_Tr5mUrORvdym00WRrgyw/exec';
         const GOOGLE_CLIENT_ID = '804887477860-df84v2l3870j7bm7urjniarehuhlmg10.apps.googleusercontent.com';
         const STORAGE_SCRIPT_URL_KEY = 'KHO_ANH_BAO_CHI_SCRIPT_URL_v1';
@@ -455,9 +451,9 @@
                     if (this.currentView === 'album_detail') {
                         this.renderAlbumDetail(document.getElementById('mainContent'), this.database.albums.find(a => a.id === this.currentAlbumId));
                     }
-                    this.showToast(`Đã xác nhận chính chủ Gmail: ${this.activeEmail}`);
+                    this.showToast(`Đã xác nhận chủ sở hữu: ${this.activeEmail}`);
                 } catch (e) {
-                    this.showToast(e.message || 'Tài khoản này không phải chính chủ Gmail!', 'error');
+                    this.showToast(e.message || 'Tài khoản này không phải chủ sở hữu!', 'error');
                 }
             },
 
@@ -504,9 +500,9 @@
                     if (btn) btn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Thoát chế độ chính chủ`;
                 } else {
                     badge.classList.remove('owner');
-                    badge.innerHTML = `<i class="fa-solid fa-eye"></i> <span>Khách vãng lai (Xem & tải)</span>`;
+                    badge.innerHTML = `<i class="fa-solid fa-eye"></i> <span>Chế độ xem của khách (Xem & tải)</span>`;
                     if (gContainer) gContainer.style.display = 'flex';
-                    if (btn) btn.innerHTML = `<i class="fa-brands fa-google"></i> Xác nhận chính chủ Gmail`;
+                    if (btn) btn.innerHTML = `<i class="fa-brands fa-google"></i> Xác nhận chủ sở hữu`;
                 }
             },
 
@@ -654,7 +650,7 @@
             },
 
             async saveMetadata() {
-                if (!this.isOwner) return this.showToast('Chỉ chính chủ Gmail mới có quyền lưu dữ liệu!', 'error');
+                if (!this.isOwner) return this.showToast('Chỉ chính chủ mới có quyền lưu dữ liệu!', 'error');
                 await this.apiPost({ action: 'saveMetadata', metadataText: JSON.stringify(this.database, null, 2) });
                 this.updateDatalists();
             },
@@ -678,7 +674,7 @@
             switchView(viewName, albumId = null, highlightPhotoId = null) {
                 if (!this.isConnected) return this.showToast('Đang chờ kết nối Google Drive...', 'info');
                 if (viewName === 'settings' && !this.isOwner) {
-                    this.showToast('Chỉ chính chủ Gmail mới có quyền truy cập thiết lập!', 'error');
+                    this.showToast('Chỉ chính chủ mới có quyền truy cập thiết lập!', 'error');
                     return;
                 }
                 if (this.lazyObserver) { this.lazyObserver.disconnect(); this.lazyObserver = null; }
@@ -990,7 +986,7 @@
                 const oldSentinel = document.getElementById('infiniteScrollSentinel');
                 if (oldSentinel) oldSentinel.remove();
                 if (!photoArray.length) {
-                    gridElement.innerHTML = '<div class="empty-state"><h3>Không có hình ảnh</h3></div>';
+                    gridElement.innerHTML = '<div class="empty-state"><h3>Không có hình ảnh, vui lòng nhập từ khóa khác</h3></div>';
                     return;
                 }
 
@@ -1096,7 +1092,7 @@
             },
 
             openCreateModal() {
-                if (!this.isOwner) return this.showToast('Chỉ chính chủ Gmail mới được tạo album!', 'error');
+                if (!this.isOwner) return this.showToast('Chỉ chính chủ mới được tạo album!', 'error');
                 document.getElementById('albTitle').value = '';
                 document.getElementById('albDesc').value = '';
                 document.getElementById('albAuthor').value = '';
