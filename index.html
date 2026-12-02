@@ -112,6 +112,16 @@
         .upload-status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 12px; background: var(--bg); color: var(--text-muted); }
         .upload-preview-item.uploading .upload-status-badge { background: var(--primary-light); color: var(--primary); }
         .upload-preview-item.uploaded .upload-status-badge { background: #d1fae5; color: #047857; }
+        .meta-matched-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+        /* Advanced Meta Import Box */
+        .meta-import-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+        .meta-import-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; color: var(--primary); font-size: 0.9rem; gap: 8px; }
+        .meta-import-body { margin-top: 12px; display: none; flex-direction: column; gap: 10px; border-top: 1px dashed var(--border); padding-top: 12px; }
+        .meta-import-body.open { display: flex; }
+        .meta-json-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; background: var(--surface); color: var(--text-main); outline: none; resize: vertical; }
+        .meta-json-textarea:focus { border-color: var(--primary); }
+        .meta-summary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500; }
 
         .album-detail-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px; box-shadow: var(--shadow); }
         .album-main-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
@@ -272,7 +282,7 @@
         </div>
     </div>
 
-    <!-- Modal Tạo Album -->
+    <!-- Modal Tạo Album (Bổ sung tạo album nâng cao từ Meta mẫu) -->
     <div class="modal" id="createAlbumModal">
         <div class="modal-content" style="width: 880px; max-height: 90vh;">
             <div style="padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; font-weight: 700;">
@@ -280,6 +290,35 @@
                 <button class="btn-close-modal" onclick="app.closeCreateModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 22px; overflow-y: auto;">
+                <!-- Panel Tạo Album Nâng Cao từ Dữ liệu Meta Mẫu -->
+                <div class="meta-import-panel">
+                    <div class="meta-import-header" onclick="app.toggleMetaImportPanel()">
+                        <span><i class="fa-solid fa-wand-magic-sparkles"></i> Tạo album nâng cao từ dữ liệu Meta mẫu (JSON)</span>
+                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;" id="metaPanelToggleHint">
+                            Bấm để mở rộng <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+                    <div class="meta-import-body" id="metaImportBody">
+                        <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45;">
+                            Dán đoạn JSON danh sách ảnh mẫu (chứa <code>fileName</code>, <code>folderPath</code>, <code>caption</code>, <code>date</code>...) hoặc chọn tệp <code>.json</code>. Hệ thống sẽ tự động điền thông tin album và khớp sẵn chú thích cho từng file ảnh bạn chọn tải lên.
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                            <input type="file" id="metaJsonFileInput" accept=".json,application/json" style="display: none;" onchange="app.handleMetaJsonFileSelect(event)">
+                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem;" onclick="document.getElementById('metaJsonFileInput').click()">
+                                <i class="fa-solid fa-file-code"></i> Nạp từ file .JSON
+                            </button>
+                            <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.82rem;" onclick="app.parseAdvancedMetaInput()">
+                                <i class="fa-solid fa-bolt"></i> Phân tích & Áp dụng Meta
+                            </button>
+                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem; color: var(--danger);" onclick="app.clearImportedMeta()">
+                                <i class="fa-solid fa-rotate-left"></i> Xóa Meta mẫu
+                            </button>
+                        </div>
+                        <textarea id="advancedMetaJsonInput" class="meta-json-textarea" rows="4" placeholder='Dán JSON dữ liệu meta mẫu tại đây (VD: [{"fileName": "NVT_1979.jpg", "folderPath": "2026/11/05112026_Tên sự kiện_Tác giả", "caption": "...", "date": "2026-11-05"}, ...])'></textarea>
+                        <div id="metaImportSummary" style="display: none;"></div>
+                    </div>
+                </div>
+
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     <div class="form-group" style="grid-column: 1 / -1;">
                         <label>Tiêu đề Album *</label>
@@ -314,6 +353,12 @@
                     <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2rem; color: var(--primary); margin-bottom: 6px;"></i>
                     <h3 style="margin-bottom: 2px; font-size: 1rem;">Chọn ảnh từ máy tính</h3>
                     <p style="color: var(--text-muted); font-size: 0.85rem;">Có thể chọn nhiều ảnh cùng lúc. Bấm dấu sao để chọn ảnh bìa.</p>
+                </div>
+                <div id="previewMetaToolbar" style="display: none; justify-content: space-between; align-items: center; margin-top: 14px; padding: 8px 12px; background: var(--primary-light); border-radius: 8px; font-size: 0.83rem; color: var(--primary); font-weight: 600;">
+                    <span id="previewMatchStats"></span>
+                    <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.78rem; background: #fff;" onclick="app.sortSelectedFilesByMetaOrder()">
+                        <i class="fa-solid fa-arrow-down-1-9"></i> Sắp xếp theo thứ tự Meta
+                    </button>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;" id="previewList"></div>
             </div>
@@ -456,6 +501,8 @@
             currentAlbumId: null,
             currentPhotoId: null,
             selectedFiles: [],
+            importedMetaItems: [],
+            importedMetaMap: new Map(),
             addMoreSelectedFiles: [],
             currentPhotoList: [],
             currentPhotoIndex: 0,
@@ -1198,6 +1245,214 @@
                 }
             },
 
+            // =================================================================
+            // TÍNH NĂNG TẠO ALBUM NÂNG CAO TỪ DỮ LIỆU META MẪU
+            // =================================================================
+            toggleMetaImportPanel(forceOpen) {
+                const body = document.getElementById('metaImportBody');
+                const hint = document.getElementById('metaPanelToggleHint');
+                if (!body) return;
+                const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !body.classList.contains('open');
+                body.classList.toggle('open', willOpen);
+                if (hint) {
+                    hint.innerHTML = willOpen
+                        ? `Thu gọn <i class="fa-solid fa-chevron-up"></i>`
+                        : `Bấm để mở rộng <i class="fa-solid fa-chevron-down"></i>`;
+                }
+            },
+
+            normalizeMetaFileKey(name) {
+                return String(name || '').normalize('NFC').trim().toLowerCase();
+            },
+
+            handleMetaJsonFileSelect(e) {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const text = String(reader.result || '');
+                    document.getElementById('advancedMetaJsonInput').value = text;
+                    this.parseAdvancedMetaInput();
+                };
+                reader.onerror = () => this.showToast('Không thể đọc file JSON!', 'error');
+                reader.readAsText(file, 'UTF-8');
+            },
+
+            extractFlexibleJsonObjects(rawText) {
+                let text = String(rawText || '').trim();
+                if (!text) return { albums: [], photos: [] };
+
+                // Loại bỏ dấu phẩy thừa ở cuối hoặc bao ngoặc vuông nếu người dùng dán đoạn trích từ mảng
+                let normalized = text.replace(/,\s*$/, '');
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(normalized);
+                } catch (err1) {
+                    try {
+                        parsed = JSON.parse(`[${normalized}]`);
+                    } catch (err2) {
+                        throw new Error('Định dạng JSON không hợp lệ. Vui lòng kiểm tra lại dấu ngoặc hoặc dấu phẩy.');
+                    }
+                }
+
+                if (Array.isArray(parsed)) {
+                    return { albums: [], photos: parsed };
+                }
+                if (parsed && typeof parsed === 'object') {
+                    if (Array.isArray(parsed.photos)) {
+                        return {
+                            albums: Array.isArray(parsed.albums) ? parsed.albums : (parsed.album ? [parsed.album] : []),
+                            photos: parsed.photos
+                        };
+                    }
+                    if (parsed.fileName) {
+                        return { albums: [], photos: [parsed] };
+                    }
+                }
+                return { albums: [], photos: [] };
+            },
+
+            parseFolderPathMetadata(folderPath) {
+                if (!folderPath) return null;
+                const parts = String(folderPath).split('/').filter(Boolean);
+                const lastSegment = parts[parts.length - 1] || '';
+                // Định dạng chuẩn: DDMMYYYY_Tiêu đề album_Tác giả
+                const match = lastSegment.match(/^(\d{2})(\d{2})(\d{4})_(.+)_([^_]+)$/);
+                if (match) {
+                    const [, dd, mm, yyyy, rawTitle, rawAuthor] = match;
+                    return {
+                        date: `${yyyy}-${mm}-${dd}`,
+                        title: rawTitle.trim(),
+                        author: rawAuthor.trim()
+                    };
+                }
+                const simpleMatch = lastSegment.match(/^(\d{2})(\d{2})(\d{4})_(.+)$/);
+                if (simpleMatch) {
+                    const [, dd, mm, yyyy, rawTitle] = simpleMatch;
+                    return {
+                        date: `${yyyy}-${mm}-${dd}`,
+                        title: rawTitle.trim(),
+                        author: ''
+                    };
+                }
+                return null;
+            },
+
+            parseAdvancedMetaInput() {
+                const raw = document.getElementById('advancedMetaJsonInput').value;
+                if (!raw.trim()) {
+                    return this.showToast('Vui lòng dán nội dung JSON meta mẫu hoặc chọn file .json!', 'info');
+                }
+                try {
+                    const { albums, photos } = this.extractFlexibleJsonObjects(raw);
+                    const validPhotos = photos.filter(item => item && typeof item === 'object' && item.fileName);
+                    if (!validPhotos.length) {
+                        return this.showToast('Không tìm thấy dữ liệu ảnh hợp lệ (thiếu trường fileName).', 'error');
+                    }
+
+                    this.importedMetaItems = validPhotos;
+                    this.importedMetaMap = new Map();
+                    validPhotos.forEach((item, orderIdx) => {
+                        const key = this.normalizeMetaFileKey(item.fileName);
+                        this.importedMetaMap.set(key, Object.assign({}, item, { __orderIdx: orderIdx }));
+                    });
+
+                    // Suy luận thông tin Album từ object albums hoặc từ folderPath / date của ảnh đầu tiên
+                    const firstPhoto = validPhotos[0];
+                    const linkedAlbum = albums.find(a => a && a.id === firstPhoto.albumId) || albums[0] || null;
+                    const parsedFolder = this.parseFolderPathMetadata(firstPhoto.folderPath);
+
+                    const titleInput = document.getElementById('albTitle');
+                    const descInput = document.getElementById('albDesc');
+                    const catSelect = document.getElementById('albCategory');
+                    const dateInput = document.getElementById('albDateInput');
+                    const authorInput = document.getElementById('albAuthor');
+                    const locInput = document.getElementById('albLocationInput');
+
+                    const inferredTitle = (linkedAlbum && linkedAlbum.name) || (parsedFolder && parsedFolder.title) || '';
+                    const inferredAuthor = (linkedAlbum && linkedAlbum.author) || (parsedFolder && parsedFolder.author) || '';
+                    const inferredDate = (linkedAlbum && linkedAlbum.date) || firstPhoto.date || (parsedFolder && parsedFolder.date) || '';
+                    const inferredDesc = (linkedAlbum && linkedAlbum.description) || '';
+                    const inferredCat = (linkedAlbum && linkedAlbum.category) || '';
+                    const inferredLoc = (linkedAlbum && linkedAlbum.location) || '';
+
+                    if (inferredTitle && !titleInput.value.trim()) titleInput.value = inferredTitle;
+                    if (inferredAuthor && !authorInput.value.trim()) authorInput.value = inferredAuthor;
+                    if (inferredDate) dateInput.value = inferredDate;
+                    if (inferredDesc && !descInput.value.trim()) descInput.value = inferredDesc;
+                    if (inferredLoc && !locInput.value.trim()) locInput.value = inferredLoc;
+                    if (inferredCat && Array.from(catSelect.options).some(o => o.value === inferredCat)) {
+                        catSelect.value = inferredCat;
+                    }
+
+                    // Nếu album nguồn có coverPhotoId, tìm fileName tương ứng để tự gắn sao ảnh bìa
+                    let coverFileName = '';
+                    if (linkedAlbum && linkedAlbum.coverPhotoId) {
+                        const coverMeta = validPhotos.find(p => p.id === linkedAlbum.coverPhotoId);
+                        if (coverMeta) coverFileName = this.normalizeMetaFileKey(coverMeta.fileName);
+                    }
+
+                    // Nếu đã có file ảnh được chọn trước đó, tự động cập nhật lại caption & ảnh bìa
+                    if (this.selectedFiles.length > 0) {
+                        if (coverFileName) {
+                            const foundCoverIdx = this.selectedFiles.findIndex(f => this.normalizeMetaFileKey(f.name) === coverFileName);
+                            if (foundCoverIdx >= 0) this.previewCoverIndex = foundCoverIdx;
+                        }
+                        this.renderPreviewList(true);
+                    }
+
+                    const summaryEl = document.getElementById('metaImportSummary');
+                    summaryEl.style.display = 'flex';
+                    summaryEl.className = 'meta-summary-bar';
+                    summaryEl.innerHTML = `
+                        <span><i class="fa-solid fa-circle-check"></i> Đã nạp thành công <b>${validPhotos.length}</b> bản ghi Meta mẫu${inferredTitle ? ` — Sự kiện: <b>${this.escapeHtml(inferredTitle)}</b>` : ''}.</span>
+                        <span style="font-size: 11.5px;">Chọn các file ảnh gốc tương ứng bên dưới để tự động khớp chú thích.</span>
+                    `;
+
+                    this.showToast(`Đã nạp ${validPhotos.length} dữ liệu Meta mẫu!`);
+                } catch (e) {
+                    this.showToast(e.message || 'Lỗi phân tích dữ liệu Meta!', 'error');
+                }
+            },
+
+            clearImportedMeta() {
+                this.importedMetaItems = [];
+                this.importedMetaMap = new Map();
+                const inputEl = document.getElementById('advancedMetaJsonInput');
+                const summaryEl = document.getElementById('metaImportSummary');
+                if (inputEl) inputEl.value = '';
+                if (summaryEl) summaryEl.style.display = 'none';
+                if (this.selectedFiles.length > 0) this.renderPreviewList(false);
+                this.showToast('Đã xóa dữ liệu Meta mẫu.', 'info');
+            },
+
+            sortSelectedFilesByMetaOrder() {
+                if (!this.importedMetaMap.size || !this.selectedFiles.length) return;
+                // Lưu lại chú thích người dùng đang chỉnh sửa dở (nếu có) trước khi sắp xếp
+                const currentEditedCaptions = new Map();
+                this.selectedFiles.forEach((f, idx) => {
+                    const capEl = document.getElementById(`cap_${idx}`);
+                    if (capEl) currentEditedCaptions.set(f, capEl.value);
+                });
+                const currentCoverFile = this.selectedFiles[this.previewCoverIndex] || null;
+
+                this.selectedFiles.sort((a, b) => {
+                    const metaA = this.importedMetaMap.get(this.normalizeMetaFileKey(a.name));
+                    const metaB = this.importedMetaMap.get(this.normalizeMetaFileKey(b.name));
+                    const ordA = metaA ? metaA.__orderIdx : Number.MAX_SAFE_INTEGER;
+                    const ordB = metaB ? metaB.__orderIdx : Number.MAX_SAFE_INTEGER;
+                    return ordA - ordB;
+                });
+
+                if (currentCoverFile) {
+                    const newCoverIdx = this.selectedFiles.indexOf(currentCoverFile);
+                    if (newCoverIdx >= 0) this.previewCoverIndex = newCoverIdx;
+                }
+                this.renderPreviewList(false, currentEditedCaptions);
+                this.showToast('Đã sắp xếp ảnh theo thứ tự trong dữ liệu Meta!');
+            },
+
             openCreateModal() {
                 if (!this.isOwner) return this.showToast('Chỉ chính chủ mới được tạo album!', 'error');
                 this.toggleSidebar(false);
@@ -1207,34 +1462,75 @@
                 document.getElementById('albDateInput').value = this.getCurrentDateISO();
                 document.getElementById('albLocationInput').value = '';
                 this.selectedFiles = [];
+                this.importedMetaItems = [];
+                this.importedMetaMap = new Map();
                 this.previewCoverIndex = 0;
+                const metaInput = document.getElementById('advancedMetaJsonInput');
+                const metaSummary = document.getElementById('metaImportSummary');
+                const metaToolbar = document.getElementById('previewMetaToolbar');
+                if (metaInput) metaInput.value = '';
+                if (metaSummary) metaSummary.style.display = 'none';
+                if (metaToolbar) metaToolbar.style.display = 'none';
+                this.toggleMetaImportPanel(false);
                 document.getElementById('previewList').innerHTML = '';
                 document.getElementById('createAlbumModal').classList.add('show');
             },
             closeCreateModal() { if (!this.isUploadingAlbum) document.getElementById('createAlbumModal').classList.remove('show'); },
             handleFilesSelect(e) {
                 if (!this.isOwner || this.isUploadingAlbum) return;
+                // Lưu lại chú thích hiện có của các ảnh cũ trước khi nối thêm ảnh mới
+                const preservedCaptions = new Map();
+                this.selectedFiles.forEach((f, idx) => {
+                    const capEl = document.getElementById(`cap_${idx}`);
+                    if (capEl) preservedCaptions.set(f, capEl.value);
+                });
                 this.selectedFiles = this.selectedFiles.concat(Array.from(e.target.files));
                 e.target.value = '';
                 if (this.previewCoverIndex >= this.selectedFiles.length) this.previewCoverIndex = 0;
-                this.renderPreviewList();
+                this.renderPreviewList(true, preservedCaptions);
             },
             setPreviewCover(idx) {
                 if (this.isUploadingAlbum) return;
+                const preservedCaptions = new Map();
+                this.selectedFiles.forEach((f, i) => {
+                    const capEl = document.getElementById(`cap_${i}`);
+                    if (capEl) preservedCaptions.set(f, capEl.value);
+                });
                 this.previewCoverIndex = idx;
-                this.renderPreviewList();
+                this.renderPreviewList(false, preservedCaptions);
             },
             removePreviewFile(idx) {
                 if (this.isUploadingAlbum) return;
+                const preservedCaptions = new Map();
+                this.selectedFiles.forEach((f, i) => {
+                    const capEl = document.getElementById(`cap_${i}`);
+                    if (capEl) preservedCaptions.set(f, capEl.value);
+                });
                 this.selectedFiles.splice(idx, 1);
                 if (this.previewCoverIndex >= this.selectedFiles.length) {
                     this.previewCoverIndex = Math.max(0, this.selectedFiles.length - 1);
                 }
-                this.renderPreviewList();
+                this.renderPreviewList(false, preservedCaptions);
             },
-            renderPreviewList() {
+            renderPreviewList(applyMetaOverwrite = false, preservedCaptions = null) {
+                let matchedCount = 0;
                 document.getElementById('previewList').innerHTML = this.selectedFiles.map((file, idx) => {
                     const isCover = idx === this.previewCoverIndex;
+                    const metaObj = this.importedMetaMap.get(this.normalizeMetaFileKey(file.name));
+                    if (metaObj) matchedCount++;
+
+                    let captionVal = '';
+                    if (preservedCaptions && preservedCaptions.has(file)) {
+                        const existing = preservedCaptions.get(file);
+                        captionVal = (applyMetaOverwrite && metaObj && metaObj.caption) ? metaObj.caption : existing;
+                    } else if (metaObj && metaObj.caption) {
+                        captionVal = metaObj.caption;
+                    }
+
+                    const matchedBadgeHtml = metaObj
+                        ? `<span class="meta-matched-badge" title="Đã tự động khớp chú thích từ dữ liệu Meta mẫu"><i class="fa-solid fa-link"></i> Đã khớp Meta (#${metaObj.__orderIdx + 1})</span>`
+                        : '';
+
                     return `
                     <div class="upload-preview-item" id="createPreviewItem_${idx}">
                         <div style="position:relative;flex-shrink:0;">
@@ -1243,14 +1539,28 @@
                         </div>
                         <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                                <span style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(file.name)} (${this.formatBytes(file.size)})</span>
+                                <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+                                    <span style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(file.name)} (${this.formatBytes(file.size)})</span>
+                                    ${matchedBadgeHtml}
+                                </div>
                                 <span class="upload-status-badge" id="createUploadStatus_${idx}"><i class="fa-regular fa-clock"></i> Chờ tải lên</span>
                             </div>
-                            <textarea id="cap_${idx}" rows="2" placeholder="Nhập chú thích ảnh..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;"></textarea>
+                            <textarea id="cap_${idx}" rows="2" placeholder="Nhập chú thích ảnh..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:100%;">${this.escapeHtml(captionVal)}</textarea>
                         </div>
                         <button type="button" class="btn btn-outline" style="color:var(--danger);" onclick="app.removePreviewFile(${idx})"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `}).join('');
+
+                const metaToolbar = document.getElementById('previewMetaToolbar');
+                const matchStats = document.getElementById('previewMatchStats');
+                if (metaToolbar && matchStats) {
+                    if (this.importedMetaMap.size > 0 && this.selectedFiles.length > 0) {
+                        metaToolbar.style.display = 'flex';
+                        matchStats.innerHTML = `<i class="fa-solid fa-check-double"></i> Đã tự động khớp Meta: ${matchedCount} / ${this.selectedFiles.length} ảnh đã chọn (Tổng Meta: ${this.importedMetaItems.length})`;
+                    } else {
+                        metaToolbar.style.display = 'none';
+                    }
+                }
             },
 
             async saveNewAlbum() {
