@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kho ảnh của Văn Thảo - Google Drive</title>
+    <title>KHO ẢNH BÁO CHÍ - Google Drive</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         :root { 
             --primary: #1769aa; --primary-hover: #0d4777; --primary-light: #e8f1f8;
@@ -22,8 +23,8 @@
         .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
         
         .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
-        .app-brand { font-size: 1.25rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; margin-bottom: 12px; letter-spacing: -.4px; }
-        .app-brand i { color: var(--primary); font-size: 1.5rem; }
+        .app-brand { font-size: 1.2rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; margin-bottom: 12px; letter-spacing: -.4px; }
+        .app-brand i { color: var(--primary); font-size: 1.45rem; }
         .app-brand small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: .5px; margin-top: 2px; }
 
         .role-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; padding: 5px 10px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); max-width: 100%; }
@@ -140,11 +141,11 @@
         <div class="sidebar-header">
             <div class="app-brand">
                 <i class="fa-solid fa-camera-retro"></i>
-                <span>QUẢN LÝ ẢNH<small>KHO ẢNH CỦA VĂN THẢO</small></span>
+                <span>KHO ẢNH BÁO CHÍ<small>QUẢN LÝ ẢNH GOOGLE DRIVE</small></span>
             </div>
             <div class="role-pill" id="roleBadge">
                 <i class="fa-solid fa-eye"></i>
-                <span id="roleText">Khách vãng lai (Xem & tải)</span>
+                <span>Khách vãng lai (Xem & tải)</span>
             </div>
 
             <div class="data-connection" id="dataConnectionBox">
@@ -175,8 +176,9 @@
             <button class="btn btn-primary owner-only hidden" id="btnOpenCreateAlbum" style="width: 100%;" onclick="app.openCreateModal()">
                 <i class="fa-solid fa-plus"></i> Tạo album mới
             </button>
-            <button class="btn btn-outline" id="btnVerifyOwner" style="width: 100%; font-size: 0.82rem;" onclick="app.checkOwnerIdentity()">
-                <i class="fa-solid fa-user-check"></i> Kiểm tra danh tính Gmail
+            <div id="googleSignInContainer" style="display: flex; justify-content: center;"></div>
+            <button class="btn btn-outline" id="btnVerifyOwner" style="width: 100%; font-size: 0.82rem;" onclick="app.handleOwnerButton()">
+                <i class="fa-brands fa-google"></i> Xác nhận chính chủ Gmail
             </button>
             <div style="text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 2px;">Bản quyền: Văn Thảo</div>
         </div>
@@ -199,13 +201,13 @@
         <div class="modal-content" style="width: 860px; max-height: 90vh;">
             <div style="padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; font-weight: 700;">
                 <span>Thêm ảnh mới vào album</span>
-                <button class="btn-close-modal" id="btnCloseAddMoreModal" onclick="app.closeAddMoreModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                <button class="btn-close-modal" onclick="app.closeAddMoreModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 22px; overflow-y: auto;">
                 <div style="display: flex; flex-direction: column; gap: 14px;" id="addMorePreviewList"></div>
             </div>
             <div style="border-top: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: flex-end; gap: 10px; background: var(--bg);">
-                <button class="btn btn-outline" id="btnCancelAddMore" onclick="app.closeAddMoreModal()">Hủy bỏ</button>
+                <button class="btn btn-outline" onclick="app.closeAddMoreModal()">Hủy bỏ</button>
                 <button class="btn btn-primary" onclick="app.saveAddMorePhotos()" id="btnSaveAddMore">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Tải lên Drive & Lưu album
                 </button>
@@ -218,7 +220,7 @@
         <div class="modal-content" style="width: 880px; max-height: 90vh;">
             <div style="padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; font-weight: 700;">
                 <span>Tạo album ảnh mới</span>
-                <button class="btn-close-modal" id="btnCloseCreateModal" onclick="app.closeCreateModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                <button class="btn-close-modal" onclick="app.closeCreateModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 22px; overflow-y: auto;">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
@@ -259,7 +261,7 @@
                 <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;" id="previewList"></div>
             </div>
             <div style="border-top: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: flex-end; gap: 10px; background: var(--bg);">
-                <button class="btn btn-outline" id="btnCancelCreateAlbum" onclick="app.closeCreateModal()">Hủy bỏ</button>
+                <button class="btn btn-outline" onclick="app.closeCreateModal()">Hủy bỏ</button>
                 <button class="btn btn-primary" onclick="app.saveNewAlbum()" id="btnSaveAlbum">
                     <i class="fa-solid fa-check"></i> Lưu album lên Drive
                 </button>
@@ -272,21 +274,21 @@
       <div class="modal-content" style="width: 620px; max-width: 94vw; max-height: 90vh;">
         <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.1rem">
           <span><i class="fa-regular fa-pen-to-square" style="color:var(--primary)"></i> Chỉnh sửa album</span>
-          <button class="btn-close-modal" id="btnCloseEditAlbumModal" onclick="app.closeEditAlbumModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+          <button class="btn-close-modal" onclick="app.closeEditAlbumModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div style="padding: 20px; overflow: auto">
           <div class="form-group"><label>Tên album *</label><input id="editAlbTitle" type="text"></div>
           <div class="form-group"><label>Mô tả</label><textarea id="editAlbDesc" rows="3"></textarea></div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
             <div class="form-group"><label>Chủ đề / Chuyên mục</label><select id="editAlbCategory"></select></div>
-            <div class="form-group"><label>Ngày chụp *</label><input type="date" id="editAlbDate" style="padding: 8px 12px; width: 100%;"></div>
+            <div class="form-group"><label>Ngày chụp *</label><input id="editAlbDate" style="padding: 8px 12px; width: 100%;" type="date"></div>
             <div class="form-group"><label>Tác giả *</label><input id="editAlbAuthor" type="text" list="authorList" autocomplete="off"></div>
             <div class="form-group"><label>Địa điểm tác nghiệp *</label><input id="editAlbLocation" type="text" list="locationList" autocomplete="off"></div>
           </div>
         </div>
         <div style="padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg)">
-          <button class="btn btn-outline" id="btnCancelEditAlbum" onclick="app.closeEditAlbumModal()">Hủy</button>
-          <button class="btn btn-primary" id="btnSaveAlbumEdits" onclick="app.saveAlbumEdits()"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+          <button class="btn btn-outline" onclick="app.closeEditAlbumModal()">Hủy</button>
+          <button class="btn btn-primary" onclick="app.saveAlbumEdits()"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
         </div>
       </div>
     </div>
@@ -322,7 +324,7 @@
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <button class="btn btn-outline" id="btnCopyCaption" style="width: 100%; font-size: 0.88rem;" onclick="app.copyCaptionBaoChi()">
+                        <button class="btn btn-outline" style="width: 100%; font-size: 0.88rem;" onclick="app.copyCaptionBaoChi()">
                             <i class="fa-solid fa-copy"></i> Sao chép chú thích ảnh
                         </button>
                         <button class="btn btn-outline" style="width: 100%; font-size: 0.88rem;" onclick="app.downloadCurrentPhoto()">
@@ -334,7 +336,7 @@
                         <label>Đường dẫn thư mục trên Google Drive</label>
                         <div style="display: flex; gap: 6px;">
                             <input type="text" id="v_filePath" readonly style="background: var(--bg); font-size: 11.5px; width: 100%;">
-                            <button class="btn btn-outline" id="btnCopyPath" onclick="app.copyFolderPath()" title="Sao chép đường dẫn"><i class="fa-regular fa-copy"></i></button>
+                            <button class="btn btn-outline" onclick="app.copyFolderPath()" title="Sao chép đường dẫn"><i class="fa-regular fa-copy"></i></button>
                         </div>
                     </div>
 
@@ -364,14 +366,18 @@
     </div>
 
     <script>
+        // Dán Web App URL Google Apps Script của bạn vào DEFAULT_SCRIPT_URL khi chia sẻ công khai
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJ7ZZx5kjPEhyT6CaaYMnqSkyhlkTe02omPi41W7q-_yz4kJbyjE2Ak1lV8taXB2dv4Q/exec';
-        const STORAGE_SCRIPT_URL_KEY = 'VAN_THAO_DRIVE_SCRIPT_URL_v1';
+        const GOOGLE_CLIENT_ID = '804887477860-df84v2l3870j7bm7urjniarehuhlmg10.apps.googleusercontent.com';
+        const STORAGE_SCRIPT_URL_KEY = 'KHO_ANH_BAO_CHI_SCRIPT_URL_v1';
+        const STORAGE_OWNER_SESSION_KEY = 'KHO_ANH_BAO_CHI_OWNER_SESSION_v1';
 
         const app = {
             scriptUrl: '',
+            sessionToken: '',
             isOwner: false,
             activeEmail: '',
-            driveInfo: { rootFolderName: 'Google Drive', rootFolderId: '' },
+            driveInfo: { rootFolderName: 'KHO ẢNH BÁO CHÍ', rootFolderId: '' },
             isConnected: false,
             database: { 
                 albums: [], 
@@ -398,47 +404,86 @@
             scrollLoadObserver: null,
             gridRenderState: { allPhotos: [], renderedCount: 0, batchSize: 32, gridElement: null, showCoverStar: true, directToAlbum: false, highlightPhotoId: null },
 
+            initGoogleAuth() {
+                if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
+                google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID.trim(),
+                    callback: (response) => this.onGoogleCredentialResponse(response),
+                    auto_select: true
+                });
+                const gContainer = document.getElementById('googleSignInContainer');
+                if (gContainer && !this.isOwner) {
+                    google.accounts.id.renderButton(gContainer, { theme: 'outline', size: 'medium', text: 'signin_with', width: 238 });
+                }
+            },
+
+            async onGoogleCredentialResponse(response) {
+                if (!response || !response.credential) return;
+                try {
+                    const res = await this.apiPost({ action: 'verifyGoogleOwner', idToken: response.credential });
+                    this.isOwner = true;
+                    this.activeEmail = res.email || '';
+                    this.sessionToken = res.sessionToken || '';
+                    sessionStorage.setItem(STORAGE_OWNER_SESSION_KEY, JSON.stringify({
+                        sessionToken: this.sessionToken,
+                        email: this.activeEmail
+                    }));
+                    this.applyOwnerUI();
+                    if (this.currentView === 'album_detail') {
+                        this.renderAlbumDetail(document.getElementById('mainContent'), this.database.albums.find(a => a.id === this.currentAlbumId));
+                    }
+                    this.showToast(`Đã xác nhận chính chủ Gmail: ${this.activeEmail}`);
+                } catch (e) {
+                    this.showToast(e.message || 'Tài khoản này không phải chính chủ Gmail!', 'error');
+                }
+            },
+
+            handleOwnerButton() {
+                if (this.isOwner) {
+                    this.isOwner = false;
+                    this.activeEmail = '';
+                    this.sessionToken = '';
+                    sessionStorage.removeItem(STORAGE_OWNER_SESSION_KEY);
+                    if (window.google && google.accounts && google.accounts.id) {
+                        google.accounts.id.disableAutoSelect();
+                    }
+                    this.applyOwnerUI();
+                    if (this.currentView === 'settings') this.switchView('overview');
+                    else if (this.currentView === 'album_detail') {
+                        this.renderAlbumDetail(document.getElementById('mainContent'), this.database.albums.find(a => a.id === this.currentAlbumId));
+                    }
+                    this.showToast('Đã thoát chế độ chính chủ.');
+                    return;
+                }
+                if (window.google && google.accounts && google.accounts.id) {
+                    google.accounts.id.prompt();
+                } else {
+                    this.showToast('Đang tải Google Sign-In, vui lòng thử lại sau giây lát.', 'info');
+                }
+            },
+
             applyOwnerUI() {
                 const badge = document.getElementById('roleBadge');
-                const roleText = document.getElementById('roleText');
+                const btn = document.getElementById('btnVerifyOwner');
+                const gContainer = document.getElementById('googleSignInContainer');
                 const captionTextarea = document.getElementById('v_editCaption');
 
                 document.querySelectorAll('.owner-only').forEach(el => {
                     el.classList.toggle('hidden', !this.isOwner);
                 });
 
-                if (captionTextarea) {
-                    captionTextarea.readOnly = !this.isOwner;
-                }
+                if (captionTextarea) captionTextarea.readOnly = !this.isOwner;
 
                 if (this.isOwner) {
                     badge.classList.add('owner');
                     badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Chính chủ: ${this.escapeHtml(this.activeEmail)}</span>`;
+                    if (gContainer) gContainer.style.display = 'none';
+                    if (btn) btn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> Thoát chế độ chính chủ`;
                 } else {
                     badge.classList.remove('owner');
                     badge.innerHTML = `<i class="fa-solid fa-eye"></i> <span>Khách vãng lai (Xem & tải)</span>`;
-                }
-            },
-
-            async checkOwnerIdentity() {
-                if (!this.scriptUrl) return this.showToast('Chưa cấu hình URL Google Apps Script!', 'error');
-                try {
-                    const res = await this.apiGet({ action: 'checkOwner' });
-                    this.isOwner = Boolean(res.isOwner);
-                    this.activeEmail = res.activeEmail || '';
-                    this.applyOwnerUI();
-                    if (this.currentView === 'album_detail') {
-                        this.renderAlbumDetail(document.getElementById('mainContent'), this.database.albums.find(a => a.id === this.currentAlbumId));
-                    } else if (this.currentView === 'settings' && !this.isOwner) {
-                        this.switchView('overview');
-                    }
-                    if (this.isOwner) {
-                        this.showToast(`Đã xác nhận chính chủ Gmail: ${this.activeEmail}`);
-                    } else {
-                        this.showToast('Đang ở chế độ khách vãng lai (chỉ xem và tải ảnh).', 'info');
-                    }
-                } catch (e) {
-                    this.showToast('Không thể kiểm tra danh tính: ' + (e.message || ''), 'error');
+                    if (gContainer) gContainer.style.display = 'flex';
+                    if (btn) btn.innerHTML = `<i class="fa-brands fa-google"></i> Xác nhận chính chủ Gmail`;
                 }
             },
 
@@ -508,10 +553,11 @@
 
             async apiPost(payloadObj) {
                 if (!this.scriptUrl) throw new Error('Chưa cấu hình URL Google Apps Script');
+                const body = Object.assign({}, payloadObj, { sessionToken: this.sessionToken || '' });
                 const res = await fetch(this.scriptUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payloadObj)
+                    body: JSON.stringify(body)
                 });
                 if (!res.ok) throw new Error(`Lỗi mạng HTTP ${res.status}`);
                 const data = await res.json();
@@ -522,11 +568,19 @@
             async init() {
                 const hasDefaultUrl = Boolean(DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.trim());
                 const connBox = document.getElementById('dataConnectionBox');
-                if (hasDefaultUrl && connBox) {
-                    connBox.classList.add('hidden');
-                }
+                if (hasDefaultUrl && connBox) connBox.classList.add('hidden');
+
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem(STORAGE_OWNER_SESSION_KEY) || 'null');
+                    if (saved && saved.sessionToken) {
+                        this.sessionToken = saved.sessionToken;
+                        this.activeEmail = saved.email || '';
+                        this.isOwner = true;
+                    }
+                } catch (e) {}
 
                 this.applyOwnerUI();
+                setTimeout(() => this.initGoogleAuth(), 400);
 
                 const urlToUse = hasDefaultUrl
                     ? DEFAULT_SCRIPT_URL.trim()
@@ -554,11 +608,7 @@
 
                 try {
                     const data = await this.apiGet({ action: 'getWorkspace' });
-                    this.isOwner = Boolean(data.isOwner);
-                    this.activeEmail = data.activeEmail || '';
-                    this.applyOwnerUI();
-
-                    this.driveInfo = { rootFolderName: data.rootFolderName || 'Google Drive', rootFolderId: data.rootFolderId || '' };
+                    this.driveInfo = { rootFolderName: data.rootFolderName || 'KHO ẢNH BÁO CHÍ', rootFolderId: data.rootFolderId || '' };
                     const parsed = data.metadataText && data.metadataText.trim() ? JSON.parse(data.metadataText) : {};
                     this.database = Object.assign({
                         albums: [], photos: [],
