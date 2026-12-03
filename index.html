@@ -52,7 +52,7 @@
         .owner-only.hidden { display: none !important; }
         
         .btn { padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
-        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
         .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
@@ -69,6 +69,17 @@
         .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-main); }
         .form-group input, .form-group textarea, .form-group select { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 0.93rem; background: var(--bg); transition: 0.2s; color: var(--text-main); }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); background: var(--surface); }
+
+        /* Bố cục 4 ô cân đối 2x2 */
+        .album-four-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            grid-column: 1 / -1;
+        }
+        .album-four-grid .form-group {
+            margin-bottom: 0;
+        }
 
         .toolbar { padding: 16px 32px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; min-height: 75px; gap: 16px; }
         .toolbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -122,6 +133,16 @@
         .meta-json-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; background: var(--surface); color: var(--text-main); outline: none; resize: vertical; }
         .meta-json-textarea:focus { border-color: var(--primary); }
         .meta-summary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500; }
+
+        /* Settings stat card item */
+        .setting-item-card { padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .setting-item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .setting-item-stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; }
+        .stat-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
+        .stat-pill.blue { background: var(--primary-light); border-color: #bfdbfe; color: var(--primary); }
+        .linked-albums-list { display: flex; flex-wrap: wrap; gap: 5px; }
+        .linked-album-chip { font-size: 11px; padding: 2px 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: 0.15s; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .linked-album-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
 
         .album-detail-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px; box-shadow: var(--shadow); }
         .album-main-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
@@ -190,6 +211,7 @@
             .viewer-sidebar { flex: none; min-width: 0; width: 100%; border-left: none; border-top: 1px solid var(--border); padding: 16px; }
             .upload-preview-item { flex-direction: column; }
             .upload-preview-item img { width: 100% !important; height: 150px !important; }
+            .album-four-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -217,7 +239,7 @@
                     <div class="dot" id="statusDot"></div>
                     <span id="statusText">Trạng thái: Chưa kết nối</span>
                 </div>
-                <input type="text" class="script-url-input" id="scriptUrlInput" placeholder="Dán Web App URL Google Apps Script...">
+                <input type="text" class="script-url-input" id="scriptUrlInput" placeholder="Dán URL Google Apps Script...">
                 <button class="btn btn-primary" id="btnConnectDrive" style="width: 100%; font-size: 0.8rem; padding: 8px;" onclick="app.connectDrive()">
                     <i class="fa-brands fa-google-drive"></i> Kết nối / Làm mới Drive
                 </button>
@@ -282,7 +304,7 @@
         </div>
     </div>
 
-    <!-- Modal Tạo Album (Bổ sung tạo album nâng cao từ Meta mẫu) -->
+    <!-- Modal Tạo Album -->
     <div class="modal" id="createAlbumModal">
         <div class="modal-content" style="width: 880px; max-height: 90vh;">
             <div style="padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; font-weight: 700;">
@@ -300,49 +322,46 @@
                     </div>
                     <div class="meta-import-body" id="metaImportBody">
                         <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45;">
-                            Dán đoạn JSON danh sách ảnh mẫu (chứa <code>fileName</code>, <code>folderPath</code>, <code>caption</code>, <code>date</code>...) hoặc chọn tệp <code>.json</code>. Hệ thống sẽ tự động điền thông tin album và khớp sẵn chú thích cho từng file ảnh bạn chọn tải lên.
+                            Chọn tệp <code>.json</code> hoặc dán trực tiếp dữ liệu Meta mẫu (chứa <code>fileName</code>, <code>folderPath</code>, <code>caption</code>, <code>date</code>, <code>category</code>, <code>location</code>...). Hệ thống sẽ tự động phân tích, điền thông tin album, cập nhật chuyên mục/địa điểm và khớp chú thích cho từng ảnh.
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                             <input type="file" id="metaJsonFileInput" accept=".json,application/json" style="display: none;" onchange="app.handleMetaJsonFileSelect(event)">
-                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem;" onclick="document.getElementById('metaJsonFileInput').click()">
+                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem; background: var(--surface);" onclick="document.getElementById('metaJsonFileInput').click()">
                                 <i class="fa-solid fa-file-code"></i> Nạp từ file .JSON
                             </button>
-                            <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.82rem;" onclick="app.parseAdvancedMetaInput()">
-                                <i class="fa-solid fa-bolt"></i> Phân tích & Áp dụng Meta
-                            </button>
-                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem; color: var(--danger);" onclick="app.clearImportedMeta()">
-                                <i class="fa-solid fa-rotate-left"></i> Xóa Meta mẫu
-                            </button>
                         </div>
-                        <textarea id="advancedMetaJsonInput" class="meta-json-textarea" rows="4" placeholder='Dán JSON dữ liệu meta mẫu tại đây (VD: [{"fileName": "NVT_1979.jpg", "folderPath": "2026/11/05112026_Tên sự kiện_Tác giả", "caption": "...", "date": "2026-11-05"}, ...])'></textarea>
+                        <textarea id="advancedMetaJsonInput" class="meta-json-textarea" rows="4" oninput="app.handleMetaTextareaInput()" placeholder='Dán JSON dữ liệu meta mẫu tại đây...'></textarea>
                         <div id="metaImportSummary" style="display: none;"></div>
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-                    <div class="form-group" style="grid-column: 1 / -1;">
+                <div style="display: grid; grid-template-columns: 1fr; gap: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
                         <label>Tiêu đề Album *</label>
                         <input type="text" id="albTitle" placeholder="Nhập tiêu đề sự kiện, chuyên đề...">
                     </div>
-                    <div class="form-group" style="grid-column: 1 / -1;">
+                    <div class="form-group" style="margin-bottom: 0;">
                         <label>Mô tả Album</label>
                         <textarea id="albDesc" rows="2" placeholder="Tóm tắt nội dung chung của album..."></textarea>
                     </div>
-                    <div class="form-group">
-                        <label>Chủ đề / Chuyên mục</label>
-                        <select id="albCategory"></select>
-                    </div>
-                    <div class="form-group">
-                        <label>Ngày chụp *</label>
-                        <input type="date" id="albDateInput" style="padding: 8px 12px; width: 100%;">
-                    </div>
-                    <div class="form-group">
-                        <label>Tác giả *</label>
-                        <input type="text" id="albAuthor" list="authorList" placeholder="Gợi ý tên tác giả..." autocomplete="off">
-                    </div>
-                    <div class="form-group">
-                        <label>Địa điểm tác nghiệp</label>
-                        <input type="text" id="albLocationInput" list="locationList" placeholder="Gợi ý hoặc nhập địa điểm..." autocomplete="off">
+                    <!-- Bố cục 4 ô cân đối 2x2 -->
+                    <div class="album-four-grid">
+                        <div class="form-group">
+                            <label>Chủ đề / Chuyên mục</label>
+                            <select id="albCategory"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày chụp *</label>
+                            <input type="date" id="albDateInput" style="padding: 8px 12px; width: 100%;">
+                        </div>
+                        <div class="form-group">
+                            <label>Tác giả *</label>
+                            <input type="text" id="albAuthor" list="authorList" placeholder="Gợi ý tên tác giả..." autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Địa điểm tác nghiệp</label>
+                            <input type="text" id="albLocationInput" list="locationList" placeholder="Gợi ý hoặc nhập địa điểm..." autocomplete="off">
+                        </div>
                     </div>
                 </div>
 
@@ -373,7 +392,7 @@
 
     <!-- Modal Chỉnh Sửa Album -->
     <div class="modal" id="editAlbumModal">
-      <div class="modal-content" style="width: 620px; max-width: 94vw; max-height: 90vh;">
+      <div class="modal-content" style="width: 640px; max-width: 94vw; max-height: 90vh;">
         <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.1rem">
           <span><i class="fa-regular fa-pen-to-square" style="color:var(--primary)"></i> Chỉnh sửa album</span>
           <button class="btn-close-modal" onclick="app.closeEditAlbumModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
@@ -381,7 +400,7 @@
         <div style="padding: 20px; overflow: auto">
           <div class="form-group"><label>Tên album *</label><input id="editAlbTitle" type="text"></div>
           <div class="form-group"><label>Mô tả</label><textarea id="editAlbDesc" rows="3"></textarea></div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+          <div class="album-four-grid">
             <div class="form-group"><label>Chủ đề / Chuyên mục</label><select id="editAlbCategory"></select></div>
             <div class="form-group"><label>Ngày chụp *</label><input id="editAlbDate" style="padding: 8px 12px; width: 100%;" type="date"></div>
             <div class="form-group"><label>Tác giả *</label><input id="editAlbAuthor" type="text" list="authorList" autocomplete="off"></div>
@@ -422,7 +441,7 @@
 
                     <div class="form-group" style="margin-bottom: 0;">
                         <label>Chú thích ảnh</label>
-                        <textarea id="v_editCaption" rows="4" placeholder="Dòng chú thích nội dung bức ảnh..."></textarea>
+                        <textarea id="v_editCaption" rows="4" placeholder="Chú thích nội dung ảnh..."></textarea>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -512,6 +531,7 @@
             editingAlbumId: null,
             gridCols: 4,
             searchTimeout: null,
+            metaInputTimeout: null,
             previewCoverIndex: 0,
             isUploadingAlbum: false,
             isAddingMorePhotos: false,
@@ -720,6 +740,25 @@
                 }
             },
 
+            syncMasterListsFromAlbums() {
+                let changed = false;
+                if (!Array.isArray(this.database.categories)) this.database.categories = [];
+                if (!Array.isArray(this.database.locations)) this.database.locations = [];
+                this.database.albums.forEach(alb => {
+                    const cat = String(alb.category || '').trim();
+                    const loc = String(alb.location || '').trim();
+                    if (cat && !this.database.categories.includes(cat)) {
+                        this.database.categories.push(cat);
+                        changed = true;
+                    }
+                    if (loc && !this.database.locations.includes(loc)) {
+                        this.database.locations.push(loc);
+                        changed = true;
+                    }
+                });
+                return changed;
+            },
+
             async connectDrive(isSilent = false) {
                 const hasDefaultUrl = Boolean(DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.trim());
                 const inputEl = document.getElementById('scriptUrlInput');
@@ -741,12 +780,13 @@
                         locations: ['Phường Mỹ Tho', 'Phường Cao Lãnh', 'Trung tâm hội nghị tỉnh', 'Hội trường Tỉnh ủy']
                     }, parsed);
 
+                    this.syncMasterListsFromAlbums();
                     this.isConnected = true;
                     document.getElementById('statusDot').classList.add('active');
                     document.getElementById('statusText').innerText = "Drive: " + this.driveInfo.rootFolderName;
                     this.updateDatalists();
                     this.switchView('overview');
-                    if (!isSilent) this.showToast('Đã đồng bộ dữ liệu từ Google Drive!');
+                    if (!isSilent) this.showToast('Đã đồng bộ dữ liệu từ Drive!');
                 } catch (e) {
                     this.isConnected = false;
                     document.getElementById('statusDot').classList.remove('active');
@@ -757,6 +797,7 @@
 
             async saveMetadata() {
                 if (!this.isOwner) return this.showToast('Chỉ chính chủ mới có quyền lưu dữ liệu!', 'error');
+                this.syncMasterListsFromAlbums();
                 await this.apiPost({ action: 'saveMetadata', metadataText: JSON.stringify(this.database, null, 2) });
                 this.updateDatalists();
             },
@@ -766,19 +807,23 @@
                 const authorEl = document.getElementById('authorList');
                 if (authorEl) authorEl.innerHTML = authors.map(a => `<option value="${this.escapeHtml(a)}">`).join('');
 
-                const locations = [...new Set(this.database.albums.map(a => a.location).filter(Boolean).concat(this.database.locations))];
+                const locations = [...new Set(this.database.locations.concat(this.database.albums.map(a => a.location)).filter(Boolean))];
                 const locationEl = document.getElementById('locationList');
                 if (locationEl) locationEl.innerHTML = locations.map(l => `<option value="${this.escapeHtml(l)}">`).join('');
 
                 const catOptions = this.database.categories.map(c => `<option value="${this.escapeHtml(c)}">${this.escapeHtml(c)}</option>`).join('');
                 ['albCategory', 'editAlbCategory'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.innerHTML = catOptions;
+                    if (el) {
+                        const prevVal = el.value;
+                        el.innerHTML = catOptions;
+                        if (prevVal && this.database.categories.includes(prevVal)) el.value = prevVal;
+                    }
                 });
             },
 
             switchView(viewName, albumId = null, highlightPhotoId = null) {
-                if (!this.isConnected) return this.showToast('Đang chờ kết nối Google Drive...', 'info');
+                if (!this.isConnected) return this.showToast('Đang chờ kết nối Drive...', 'info');
                 if (viewName === 'settings' && !this.isOwner) {
                     this.showToast('Chỉ chính chủ mới có quyền truy cập thiết lập!', 'error');
                     return;
@@ -849,6 +894,7 @@
                 this.renderPhotoGrid(matchedPhotos, document.getElementById('searchGrid'), false, true);
             },
 
+            // Sắp xếp ảnh tại Tổng quan theo thời gian chụp (date) từ mới tới cũ, không theo thời gian tải lên
             getFilteredSortedOverviewPhotos() {
                 const albumMap = new Map(this.database.albums.map(a => [a.id, a]));
                 let list = this.database.photos.filter(p => {
@@ -857,12 +903,25 @@
                     return alb && alb.category === this.overviewCategory;
                 });
 
+                const getShotDateKey = (photo) => {
+                    const alb = albumMap.get(photo.albumId);
+                    return String(photo.date || (alb && alb.date) || '');
+                };
+
                 if (this.overviewSort === 'oldest') {
-                    list.sort((a, b) => (a.createdAt || a.date || '').localeCompare(b.createdAt || b.date || ''));
+                    list.sort((a, b) => {
+                        const cmp = getShotDateKey(a).localeCompare(getShotDateKey(b));
+                        if (cmp !== 0) return cmp;
+                        return String(a.id || '').localeCompare(String(b.id || ''));
+                    });
                 } else if (this.overviewSort === 'az') {
                     list.sort((a, b) => (a.caption || a.fileName || '').localeCompare(b.caption || b.fileName || '', 'vi'));
                 } else {
-                    list.sort((a, b) => (b.createdAt || b.date || '').localeCompare(a.createdAt || a.date || ''));
+                    list.sort((a, b) => {
+                        const cmp = getShotDateKey(b).localeCompare(getShotDateKey(a));
+                        if (cmp !== 0) return cmp;
+                        return String(b.id || '').localeCompare(String(a.id || ''));
+                    });
                 }
                 return list;
             },
@@ -887,7 +946,7 @@
 
                 container.innerHTML = `
                     <div class="stats-grid">
-                        <div class="stat-card"><div class="stat-header"><span>Tổng số ảnh</span> <i class="fa-solid fa-image"></i></div><div class="stat-value">${this.database.photos.length}</div><div class="stat-sub">Trên Google Drive</div></div>
+                        <div class="stat-card"><div class="stat-header"><span>Tổng số ảnh</span> <i class="fa-solid fa-image"></i></div><div class="stat-value">${this.database.photos.length}</div><div class="stat-sub">Trên Drive</div></div>
                         <div class="stat-card"><div class="stat-header"><span>Tổng số album</span> <i class="fa-solid fa-folder-open"></i></div><div class="stat-value">${this.database.albums.length}</div><div class="stat-sub">Sự kiện & chuyên đề</div></div>
                         <div class="stat-card"><div class="stat-header"><span>Dung lượng kho</span> <i class="fa-solid fa-hard-drive"></i></div><div class="stat-value">${this.formatBytes(totalSize)}</div><div class="stat-sub">Dung lượng thực tế</div></div>
                         <div class="stat-card"><div class="stat-header"><span>Chuyên mục</span> <i class="fa-solid fa-tags"></i></div><div class="stat-value">${this.database.categories.length}</div><div class="stat-sub">Lĩnh vực hoạt động</div></div>
@@ -922,34 +981,95 @@
                 document.querySelectorAll('.grid-layout').forEach(g => g.style.setProperty('--grid-cols', this.gridCols));
             },
 
+            getCategoryStats(catName) {
+                const linkedAlbums = this.database.albums.filter(a => String(a.category || '').trim() === catName);
+                const albumIds = new Set(linkedAlbums.map(a => a.id));
+                const photoCount = this.database.photos.filter(p => albumIds.has(p.albumId)).length;
+                return { linkedAlbums, photoCount };
+            },
+
+            getLocationStats(locName) {
+                const linkedAlbums = this.database.albums.filter(a => String(a.location || '').trim() === locName);
+                const albumIds = new Set(linkedAlbums.map(a => a.id));
+                const photoCount = this.database.photos.filter(p => albumIds.has(p.albumId)).length;
+                return { linkedAlbums, photoCount };
+            },
+
             renderSettings(container) {
                 if (!this.isOwner) return;
-                const catHtml = this.database.categories.map((cat, idx) => `
-                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-                        <span style="font-weight:600;">${this.escapeHtml(cat)}</span>
-                        <button class="btn btn-outline" style="color:var(--danger);padding:5px 10px;font-size:0.78rem;" onclick="app.deleteCategory(${idx})"><i class="fa-solid fa-trash"></i> Xóa</button>
-                    </div>
-                `).join('');
-                const locHtml = this.database.locations.map((loc, idx) => `
-                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-                        <span style="font-weight:600;">${this.escapeHtml(loc)}</span>
-                        <button class="btn btn-outline" style="color:var(--danger);padding:5px 10px;font-size:0.78rem;" onclick="app.deleteLocation(${idx})"><i class="fa-solid fa-trash"></i> Xóa</button>
-                    </div>
-                `).join('');
+                this.syncMasterListsFromAlbums();
+
+                const catHtml = this.database.categories.map((cat, idx) => {
+                    const { linkedAlbums, photoCount } = this.getCategoryStats(cat);
+                    const hasLinkedData = linkedAlbums.length > 0 || photoCount > 0;
+                    const canDelete = !hasLinkedData && this.database.categories.length > 1;
+                    const deleteBtnHtml = canDelete
+                        ? `<button class="btn btn-outline" style="color:var(--danger);padding:5px 10px;font-size:0.78rem;flex-shrink:0;" onclick="app.deleteCategory(${idx})"><i class="fa-solid fa-trash"></i> Xóa</button>`
+                        : `<button class="btn btn-outline" disabled style="padding:5px 10px;font-size:0.78rem;flex-shrink:0;" title="${hasLinkedData ? 'Không thể xóa chuyên mục đã có album/ảnh liên kết' : 'Phải giữ lại ít nhất 1 chuyên mục'}"><i class="fa-solid fa-lock"></i> Đang dùng</button>`;
+
+                    const albumsChipsHtml = linkedAlbums.length
+                        ? `<div class="linked-albums-list">${linkedAlbums.map(alb => `<span class="linked-album-chip" title="Mở album: ${this.escapeHtml(alb.name)}" onclick="app.switchView('album_detail', '${alb.id}')"><i class="fa-regular fa-folder-open"></i> ${this.escapeHtml(alb.name)} (${this.getAlbumPhotos(alb.id).length})</span>`).join('')}</div>`
+                        : `<div style="font-size:11.5px;color:var(--text-muted);font-style:italic;">Chưa có album nào liên kết</div>`;
+
+                    return `
+                        <div class="setting-item-card">
+                            <div class="setting-item-top">
+                                <span style="font-weight:700;font-size:0.95rem;color:var(--text-main);">${this.escapeHtml(cat)}</span>
+                                ${deleteBtnHtml}
+                            </div>
+                            <div class="setting-item-stats">
+                                <span class="stat-pill blue"><i class="fa-solid fa-folder"></i> ${linkedAlbums.length} album</span>
+                                <span class="stat-pill"><i class="fa-solid fa-image"></i> ${photoCount} ảnh</span>
+                            </div>
+                            ${albumsChipsHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                const locHtml = this.database.locations.map((loc, idx) => {
+                    const { linkedAlbums, photoCount } = this.getLocationStats(loc);
+                    const hasLinkedData = linkedAlbums.length > 0 || photoCount > 0;
+                    const deleteBtnHtml = !hasLinkedData
+                        ? `<button class="btn btn-outline" style="color:var(--danger);padding:5px 10px;font-size:0.78rem;flex-shrink:0;" onclick="app.deleteLocation(${idx})"><i class="fa-solid fa-trash"></i> Xóa</button>`
+                        : `<button class="btn btn-outline" disabled style="padding:5px 10px;font-size:0.78rem;flex-shrink:0;" title="Không thể xóa địa điểm đã có album/ảnh liên kết"><i class="fa-solid fa-lock"></i> Đang dùng</button>`;
+
+                    const albumsChipsHtml = linkedAlbums.length
+                        ? `<div class="linked-albums-list">${linkedAlbums.map(alb => `<span class="linked-album-chip" title="Mở album: ${this.escapeHtml(alb.name)}" onclick="app.switchView('album_detail', '${alb.id}')"><i class="fa-regular fa-folder-open"></i> ${this.escapeHtml(alb.name)} (${this.getAlbumPhotos(alb.id).length})</span>`).join('')}</div>`
+                        : `<div style="font-size:11.5px;color:var(--text-muted);font-style:italic;">Chưa có album nào liên kết</div>`;
+
+                    return `
+                        <div class="setting-item-card">
+                            <div class="setting-item-top">
+                                <span style="font-weight:700;font-size:0.95rem;color:var(--text-main);">${this.escapeHtml(loc)}</span>
+                                ${deleteBtnHtml}
+                            </div>
+                            <div class="setting-item-stats">
+                                <span class="stat-pill blue"><i class="fa-solid fa-folder"></i> ${linkedAlbums.length} album</span>
+                                <span class="stat-pill"><i class="fa-solid fa-image"></i> ${photoCount} ảnh</span>
+                            </div>
+                            ${albumsChipsHtml}
+                        </div>
+                    `;
+                }).join('');
+
                 container.innerHTML = `
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:24px;">
-                        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;">
-                            <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:14px;">Quản lý Chuyên mục</h3>
-                            <div style="display:flex;gap:8px;margin-bottom:14px;">
-                                <input type="text" id="newCatInput" placeholder="Tên chuyên mục mới..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:24px;">
+                        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                                <h3 style="font-size:1.05rem;font-weight:700;"><i class="fa-solid fa-tags" style="color:var(--primary);"></i> Quản lý Chuyên mục (${this.database.categories.length})</h3>
+                            </div>
+                            <div style="display:flex;gap:8px;margin-bottom:16px;">
+                                <input type="text" id="newCatInput" placeholder="Tên chuyên mục mới..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;outline:none;">
                                 <button class="btn btn-primary" onclick="app.addCategory()">Thêm</button>
                             </div>
                             ${catHtml}
                         </div>
-                        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;">
-                            <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:14px;">Quản lý Địa điểm</h3>
-                            <div style="display:flex;gap:8px;margin-bottom:14px;">
-                                <input type="text" id="newLocInput" placeholder="Tên địa điểm mới..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;">
+                        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                                <h3 style="font-size:1.05rem;font-weight:700;"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Quản lý Địa điểm (${this.database.locations.length})</h3>
+                            </div>
+                            <div style="display:flex;gap:8px;margin-bottom:16px;">
+                                <input type="text" id="newLocInput" placeholder="Tên địa điểm mới..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;outline:none;">
                                 <button class="btn btn-primary" onclick="app.addLocation()">Thêm</button>
                             </div>
                             ${locHtml}
@@ -961,7 +1081,8 @@
             async addCategory() {
                 if (!this.isOwner) return;
                 const v = document.getElementById('newCatInput').value.trim();
-                if (!v || this.database.categories.includes(v)) return;
+                if (!v) return;
+                if (this.database.categories.includes(v)) return this.showToast('Chuyên mục này đã tồn tại!', 'info');
                 this.database.categories.push(v);
                 await this.saveMetadata();
                 this.renderSettings(document.getElementById('mainContent'));
@@ -969,14 +1090,21 @@
             },
             async deleteCategory(idx) {
                 if (!this.isOwner || this.database.categories.length <= 1) return;
+                const catName = this.database.categories[idx];
+                const { linkedAlbums, photoCount } = this.getCategoryStats(catName);
+                if (linkedAlbums.length > 0 || photoCount > 0) {
+                    return this.showToast(`Không thể xóa chuyên mục "${catName}" vì đang có ${linkedAlbums.length} album (${photoCount} ảnh) liên kết!`, 'error');
+                }
                 this.database.categories.splice(idx, 1);
                 await this.saveMetadata();
                 this.renderSettings(document.getElementById('mainContent'));
+                this.showToast('Đã xóa chuyên mục!');
             },
             async addLocation() {
                 if (!this.isOwner) return;
                 const v = document.getElementById('newLocInput').value.trim();
-                if (!v || this.database.locations.includes(v)) return;
+                if (!v) return;
+                if (this.database.locations.includes(v)) return this.showToast('Địa điểm này đã tồn tại!', 'info');
                 this.database.locations.push(v);
                 await this.saveMetadata();
                 this.renderSettings(document.getElementById('mainContent'));
@@ -984,9 +1112,15 @@
             },
             async deleteLocation(idx) {
                 if (!this.isOwner) return;
+                const locName = this.database.locations[idx];
+                const { linkedAlbums, photoCount } = this.getLocationStats(locName);
+                if (linkedAlbums.length > 0 || photoCount > 0) {
+                    return this.showToast(`Không thể xóa địa điểm "${locName}" vì đang có ${linkedAlbums.length} album (${photoCount} ảnh) liên kết!`, 'error');
+                }
                 this.database.locations.splice(idx, 1);
                 await this.saveMetadata();
                 this.renderSettings(document.getElementById('mainContent'));
+                this.showToast('Đã xóa địa điểm!');
             },
 
             renderAlbumsList(container, albumsArray) {
@@ -1273,17 +1407,24 @@
                 reader.onload = () => {
                     const text = String(reader.result || '');
                     document.getElementById('advancedMetaJsonInput').value = text;
-                    this.parseAdvancedMetaInput();
+                    this.applyMetaFromText(text, false);
                 };
                 reader.onerror = () => this.showToast('Không thể đọc file JSON!', 'error');
                 reader.readAsText(file, 'UTF-8');
+            },
+
+            handleMetaTextareaInput() {
+                clearTimeout(this.metaInputTimeout);
+                this.metaInputTimeout = setTimeout(() => {
+                    const raw = document.getElementById('advancedMetaJsonInput').value;
+                    this.applyMetaFromText(raw, true);
+                }, 350);
             },
 
             extractFlexibleJsonObjects(rawText) {
                 let text = String(rawText || '').trim();
                 if (!text) return { albums: [], photos: [] };
 
-                // Loại bỏ dấu phẩy thừa ở cuối hoặc bao ngoặc vuông nếu người dùng dán đoạn trích từ mảng
                 let normalized = text.replace(/,\s*$/, '');
                 let parsed = null;
                 try {
@@ -1317,7 +1458,6 @@
                 if (!folderPath) return null;
                 const parts = String(folderPath).split('/').filter(Boolean);
                 const lastSegment = parts[parts.length - 1] || '';
-                // Định dạng chuẩn: DDMMYYYY_Tiêu đề album_Tác giả
                 const match = lastSegment.match(/^(\d{2})(\d{2})(\d{4})_(.+)_([^_]+)$/);
                 if (match) {
                     const [, dd, mm, yyyy, rawTitle, rawAuthor] = match;
@@ -1339,16 +1479,24 @@
                 return null;
             },
 
-            parseAdvancedMetaInput() {
-                const raw = document.getElementById('advancedMetaJsonInput').value;
-                if (!raw.trim()) {
-                    return this.showToast('Vui lòng dán nội dung JSON meta mẫu hoặc chọn file .json!', 'info');
+            applyMetaFromText(rawText, isSilent = false) {
+                const raw = String(rawText || '').trim();
+                const summaryEl = document.getElementById('metaImportSummary');
+
+                if (!raw) {
+                    this.importedMetaItems = [];
+                    this.importedMetaMap = new Map();
+                    if (summaryEl) summaryEl.style.display = 'none';
+                    if (this.selectedFiles.length > 0) this.renderPreviewList(false);
+                    return;
                 }
+
                 try {
                     const { albums, photos } = this.extractFlexibleJsonObjects(raw);
                     const validPhotos = photos.filter(item => item && typeof item === 'object' && item.fileName);
                     if (!validPhotos.length) {
-                        return this.showToast('Không tìm thấy dữ liệu ảnh hợp lệ (thiếu trường fileName).', 'error');
+                        if (!isSilent) this.showToast('Không tìm thấy dữ liệu ảnh hợp lệ (thiếu trường fileName).', 'error');
+                        return;
                     }
 
                     this.importedMetaItems = validPhotos;
@@ -1358,7 +1506,6 @@
                         this.importedMetaMap.set(key, Object.assign({}, item, { __orderIdx: orderIdx }));
                     });
 
-                    // Suy luận thông tin Album từ object albums hoặc từ folderPath / date của ảnh đầu tiên
                     const firstPhoto = validPhotos[0];
                     const linkedAlbum = albums.find(a => a && a.id === firstPhoto.albumId) || albums[0] || null;
                     const parsedFolder = this.parseFolderPathMetadata(firstPhoto.folderPath);
@@ -1370,30 +1517,40 @@
                     const authorInput = document.getElementById('albAuthor');
                     const locInput = document.getElementById('albLocationInput');
 
-                    const inferredTitle = (linkedAlbum && linkedAlbum.name) || (parsedFolder && parsedFolder.title) || '';
-                    const inferredAuthor = (linkedAlbum && linkedAlbum.author) || (parsedFolder && parsedFolder.author) || '';
-                    const inferredDate = (linkedAlbum && linkedAlbum.date) || firstPhoto.date || (parsedFolder && parsedFolder.date) || '';
-                    const inferredDesc = (linkedAlbum && linkedAlbum.description) || '';
-                    const inferredCat = (linkedAlbum && linkedAlbum.category) || '';
-                    const inferredLoc = (linkedAlbum && linkedAlbum.location) || '';
+                    const inferredTitle = String((linkedAlbum && linkedAlbum.name) || firstPhoto.albumName || (parsedFolder && parsedFolder.title) || '').trim();
+                    const inferredAuthor = String((linkedAlbum && linkedAlbum.author) || firstPhoto.author || (parsedFolder && parsedFolder.author) || '').trim();
+                    const inferredDate = String((linkedAlbum && linkedAlbum.date) || firstPhoto.date || (parsedFolder && parsedFolder.date) || '').trim();
+                    const inferredDesc = String((linkedAlbum && linkedAlbum.description) || firstPhoto.description || '').trim();
+                    const inferredCat = String((linkedAlbum && linkedAlbum.category) || firstPhoto.category || '').trim();
+                    const inferredLoc = String((linkedAlbum && linkedAlbum.location) || firstPhoto.location || '').trim();
 
                     if (inferredTitle && !titleInput.value.trim()) titleInput.value = inferredTitle;
                     if (inferredAuthor && !authorInput.value.trim()) authorInput.value = inferredAuthor;
                     if (inferredDate) dateInput.value = inferredDate;
                     if (inferredDesc && !descInput.value.trim()) descInput.value = inferredDesc;
                     if (inferredLoc && !locInput.value.trim()) locInput.value = inferredLoc;
-                    if (inferredCat && Array.from(catSelect.options).some(o => o.value === inferredCat)) {
+
+                    // Nếu chủ đề/chuyên mục từ dữ liệu Meta chưa có trong thiết lập thì cập nhật ngay
+                    if (inferredCat) {
+                        if (!this.database.categories.includes(inferredCat)) {
+                            this.database.categories.push(inferredCat);
+                            this.updateDatalists();
+                        }
                         catSelect.value = inferredCat;
                     }
 
-                    // Nếu album nguồn có coverPhotoId, tìm fileName tương ứng để tự gắn sao ảnh bìa
+                    // Nếu địa điểm từ dữ liệu Meta chưa có trong thiết lập thì bổ sung ngay vào gợi ý
+                    if (inferredLoc && !this.database.locations.includes(inferredLoc)) {
+                        this.database.locations.push(inferredLoc);
+                        this.updateDatalists();
+                    }
+
                     let coverFileName = '';
                     if (linkedAlbum && linkedAlbum.coverPhotoId) {
                         const coverMeta = validPhotos.find(p => p.id === linkedAlbum.coverPhotoId);
                         if (coverMeta) coverFileName = this.normalizeMetaFileKey(coverMeta.fileName);
                     }
 
-                    // Nếu đã có file ảnh được chọn trước đó, tự động cập nhật lại caption & ảnh bìa
                     if (this.selectedFiles.length > 0) {
                         if (coverFileName) {
                             const foundCoverIdx = this.selectedFiles.findIndex(f => this.normalizeMetaFileKey(f.name) === coverFileName);
@@ -1402,34 +1559,23 @@
                         this.renderPreviewList(true);
                     }
 
-                    const summaryEl = document.getElementById('metaImportSummary');
-                    summaryEl.style.display = 'flex';
-                    summaryEl.className = 'meta-summary-bar';
-                    summaryEl.innerHTML = `
-                        <span><i class="fa-solid fa-circle-check"></i> Đã nạp thành công <b>${validPhotos.length}</b> bản ghi Meta mẫu${inferredTitle ? ` — Sự kiện: <b>${this.escapeHtml(inferredTitle)}</b>` : ''}.</span>
-                        <span style="font-size: 11.5px;">Chọn các file ảnh gốc tương ứng bên dưới để tự động khớp chú thích.</span>
-                    `;
+                    if (summaryEl) {
+                        summaryEl.style.display = 'flex';
+                        summaryEl.className = 'meta-summary-bar';
+                        summaryEl.innerHTML = `
+                            <span><i class="fa-solid fa-circle-check"></i> Đã nạp thành công <b>${validPhotos.length}</b> bản ghi Meta mẫu${inferredTitle ? ` — Sự kiện: <b>${this.escapeHtml(inferredTitle)}</b>` : ''}.</span>
+                            <span style="font-size: 11.5px;">Chọn các file ảnh gốc tương ứng bên dưới để tự động khớp chú thích.</span>
+                        `;
+                    }
 
-                    this.showToast(`Đã nạp ${validPhotos.length} dữ liệu Meta mẫu!`);
+                    if (!isSilent) this.showToast(`Đã nạp ${validPhotos.length} dữ liệu Meta mẫu!`);
                 } catch (e) {
-                    this.showToast(e.message || 'Lỗi phân tích dữ liệu Meta!', 'error');
+                    if (!isSilent) this.showToast(e.message || 'Lỗi phân tích dữ liệu Meta!', 'error');
                 }
-            },
-
-            clearImportedMeta() {
-                this.importedMetaItems = [];
-                this.importedMetaMap = new Map();
-                const inputEl = document.getElementById('advancedMetaJsonInput');
-                const summaryEl = document.getElementById('metaImportSummary');
-                if (inputEl) inputEl.value = '';
-                if (summaryEl) summaryEl.style.display = 'none';
-                if (this.selectedFiles.length > 0) this.renderPreviewList(false);
-                this.showToast('Đã xóa dữ liệu Meta mẫu.', 'info');
             },
 
             sortSelectedFilesByMetaOrder() {
                 if (!this.importedMetaMap.size || !this.selectedFiles.length) return;
-                // Lưu lại chú thích người dùng đang chỉnh sửa dở (nếu có) trước khi sắp xếp
                 const currentEditedCaptions = new Map();
                 this.selectedFiles.forEach((f, idx) => {
                     const capEl = document.getElementById(`cap_${idx}`);
@@ -1456,6 +1602,7 @@
             openCreateModal() {
                 if (!this.isOwner) return this.showToast('Chỉ chính chủ mới được tạo album!', 'error');
                 this.toggleSidebar(false);
+                this.updateDatalists();
                 document.getElementById('albTitle').value = '';
                 document.getElementById('albDesc').value = '';
                 document.getElementById('albAuthor').value = '';
@@ -1478,15 +1625,24 @@
             closeCreateModal() { if (!this.isUploadingAlbum) document.getElementById('createAlbumModal').classList.remove('show'); },
             handleFilesSelect(e) {
                 if (!this.isOwner || this.isUploadingAlbum) return;
-                // Lưu lại chú thích hiện có của các ảnh cũ trước khi nối thêm ảnh mới
                 const preservedCaptions = new Map();
                 this.selectedFiles.forEach((f, idx) => {
                     const capEl = document.getElementById(`cap_${idx}`);
                     if (capEl) preservedCaptions.set(f, capEl.value);
                 });
-                this.selectedFiles = this.selectedFiles.concat(Array.from(e.target.files));
+                const newFiles = Array.from(e.target.files || []);
+                this.selectedFiles = this.selectedFiles.concat(newFiles);
                 e.target.value = '';
                 if (this.previewCoverIndex >= this.selectedFiles.length) this.previewCoverIndex = 0;
+
+                // Nếu đã nạp Meta trước đó mà chưa có ảnh bìa khớp, tự kiểm tra lại
+                if (this.importedMetaItems.length > 0 && this.selectedFiles.length > 0) {
+                    const firstMetaKey = this.normalizeMetaFileKey(this.importedMetaItems[0].fileName);
+                    const matchIdx = this.selectedFiles.findIndex(f => this.normalizeMetaFileKey(f.name) === firstMetaKey);
+                    if (matchIdx >= 0 && this.previewCoverIndex === 0) {
+                        this.previewCoverIndex = matchIdx;
+                    }
+                }
                 this.renderPreviewList(true, preservedCaptions);
             },
             setPreviewCover(idx) {
@@ -1568,7 +1724,17 @@
                 const title = document.getElementById('albTitle').value.trim();
                 const author = document.getElementById('albAuthor').value.trim();
                 const dateVal = document.getElementById('albDateInput').value || this.getCurrentDateISO();
+                const categoryVal = document.getElementById('albCategory').value.trim();
+                const locationVal = document.getElementById('albLocationInput').value.trim();
                 if (!title || !author || !this.selectedFiles.length) return this.showToast('Nhập đủ tiêu đề, tác giả và chọn ảnh!', 'error');
+
+                // Cập nhật chuyên mục và địa điểm mới vào thiết lập nếu chưa có
+                if (categoryVal && !this.database.categories.includes(categoryVal)) {
+                    this.database.categories.push(categoryVal);
+                }
+                if (locationVal && !this.database.locations.includes(locationVal)) {
+                    this.database.locations.push(locationVal);
+                }
 
                 this.isUploadingAlbum = true;
                 const btn = document.getElementById('btnSaveAlbum');
@@ -1601,12 +1767,12 @@
                         if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã tải lên Drive`;
                     }
                     if (!coverId && this.getAlbumPhotos(albumId)[0]) coverId = this.getAlbumPhotos(albumId)[0].id;
-                    this.database.albums.push({ id: albumId, name: title, description: document.getElementById('albDesc').value.trim(), category: document.getElementById('albCategory').value, folderPath: fullPath, author, date: dateVal, location: document.getElementById('albLocationInput').value.trim(), coverPhotoId: coverId });
+                    this.database.albums.push({ id: albumId, name: title, description: document.getElementById('albDesc').value.trim(), category: categoryVal, folderPath: fullPath, author, date: dateVal, location: locationVal, coverPhotoId: coverId });
                     await this.saveMetadata();
                     await new Promise(r => setTimeout(r, 450));
                     document.getElementById('createAlbumModal').classList.remove('show');
                     this.switchView('album_detail', albumId);
-                    this.showToast('Đã tạo album trên Google Drive!');
+                    this.showToast('Đã tạo album!');
                 } catch (e) {
                     this.showToast('Lỗi tải album: ' + (e.message || ''), 'error');
                 } finally {
@@ -1689,6 +1855,7 @@
                 const a = this.database.albums.find(x => x.id === albumId);
                 if (!a) return;
                 this.editingAlbumId = albumId;
+                this.updateDatalists();
                 document.getElementById('editAlbTitle').value = a.name || '';
                 document.getElementById('editAlbDesc').value = a.description || '';
                 document.getElementById('editAlbCategory').value = a.category || '';
@@ -1705,8 +1872,16 @@
                 const name = document.getElementById('editAlbTitle').value.trim();
                 const author = document.getElementById('editAlbAuthor').value.trim();
                 const newDate = document.getElementById('editAlbDate').value;
+                const category = document.getElementById('editAlbCategory').value.trim();
                 const location = document.getElementById('editAlbLocation').value.trim();
                 if (!name || !author || !newDate) return;
+
+                if (category && !this.database.categories.includes(category)) {
+                    this.database.categories.push(category);
+                }
+                if (location && !this.database.locations.includes(location)) {
+                    this.database.locations.push(location);
+                }
 
                 this.isMovingAlbum = true;
                 try {
@@ -1716,10 +1891,12 @@
                         await this.apiPost({ action: 'moveAlbumFolder', oldPath: a.folderPath, newPath });
                         this.getAlbumPhotos(a.id).forEach(p => { p.folderPath = newPath; p.date = newDate; });
                         a.folderPath = newPath;
+                    } else {
+                        this.getAlbumPhotos(a.id).forEach(p => { p.date = newDate; });
                     }
                     a.name = name;
                     a.description = document.getElementById('editAlbDesc').value.trim();
-                    a.category = document.getElementById('editAlbCategory').value;
+                    a.category = category;
                     a.author = author;
                     a.date = newDate;
                     a.location = location;
@@ -1737,7 +1914,7 @@
                 const a = this.database.albums.find(x => x.id === albumId);
                 if (!a) return;
                 const photos = this.getAlbumPhotos(albumId);
-                if (!await this.confirmAction(`Xóa album "${a.name}" (${photos.length} ảnh) trên Google Drive?`)) return;
+                if (!await this.confirmAction(`Xóa album "${a.name}" (${photos.length} ảnh)?`)) return;
                 await this.apiPost({ action: 'deleteAlbumFolder', folderPath: a.folderPath, photoIds: photos.map(p => p.driveFileId).filter(Boolean) });
                 this.database.albums = this.database.albums.filter(x => x.id !== albumId);
                 this.database.photos = this.database.photos.filter(x => x.albumId !== albumId);
@@ -1829,7 +2006,7 @@
             async deleteCurrentPhoto() {
                 if (!this.isOwner) return;
                 const photo = this.database.photos.find(p => p.id === this.currentPhotoId);
-                if (!photo || !await this.confirmAction(`Xóa ảnh "${photo.fileName}" khỏi Google Drive?`)) return;
+                if (!photo || !await this.confirmAction(`Xóa ảnh "${photo.fileName}" khỏi Drive?`)) return;
                 await this.apiPost({ action: 'deletePhoto', fileId: photo.driveFileId || '', folderPath: photo.folderPath || '', fileName: photo.fileName || '' });
                 this.database.photos = this.database.photos.filter(p => p.id !== this.currentPhotoId);
                 await this.saveMetadata();
